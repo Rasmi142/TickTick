@@ -47,10 +47,8 @@ export const Sidebar = () => {
 
   return (
     <aside className={styles.sidebar}>
-      <div className={styles.logoContainer}>
-        <div className={styles.avatar} title={user?.name || 'User'}>
-           {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
-        </div>
+      <div className={styles.logoContainer} style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
+        <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '48px', height: '48px', objectFit: 'contain' }} />
       </div>
       
       <nav className={styles.nav}>

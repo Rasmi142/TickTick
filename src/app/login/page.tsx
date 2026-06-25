@@ -64,12 +64,12 @@ export default function LoginPage() {
       </div>
 
       <div className={styles.card}>
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
-          <img src="/logo.png" alt="TickTick" style={{ width: '64px', height: '64px', borderRadius: '16px', objectFit: 'cover' }} />
-        </div>
-        <div className={styles.header}>
-          <h1 className="text-gradient">Welcome Back</h1>
-          <p className={styles.subtitle}>Sign in to continue to TickTick</p>
+        <div className={styles.header} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', marginBottom: '32px' }}>
+          <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '80px', height: '80px', objectFit: 'contain' }} />
+          <div>
+            <h1 className="text-gradient" style={{ marginBottom: '8px' }}>Welcome Back</h1>
+            <p className={styles.subtitle}>Sign in to continue to STPMS</p>
+          </div>
         </div>
 
         {error && <div className={styles.error}>{error}</div>}

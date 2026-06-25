@@ -285,24 +285,24 @@ class MockDB {
   adminSendNotification(data: any) {
     if (data.userId === 'all') {
       const newNotifs = this.users.map(u => {
-        const _id = generateId();
+        const notifId = generateId();
         return {
-          _id,
-          id: _id,
+          id: notifId,
+          _id: notifId,
           userId: u._id || '',
-        taskId: data.taskId || null,
-        message: data.message,
-        isRead: false,
-        createdAt: new Date().toISOString()
+          taskId: data.taskId || null,
+          message: data.message,
+          isRead: false,
+          createdAt: new Date().toISOString()
         };
       });
       this.notifications = [...this.notifications, ...newNotifs];
       return newNotifs;
     } else {
-      const _id = generateId();
+      const notifId = generateId();
       const newNotif: any = {
-        _id,
-        id: _id,
+        id: notifId,
+        _id: notifId,
         userId: data.userId,
         taskId: data.taskId || null,
         message: data.message,

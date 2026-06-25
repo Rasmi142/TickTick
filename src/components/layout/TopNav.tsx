@@ -33,12 +33,8 @@ export const TopNav = () => {
     <header className={styles.header}>
       <div className={styles.container}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', borderRadius: '8px', overflow: 'hidden' }}>
-            <img src="/logo.png" alt="TickTick Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          </div>
-          <span style={{ fontWeight: 800, fontSize: '1.2rem', letterSpacing: '-0.5px', background: 'linear-gradient(135deg, #a855f7, #ec4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-            TickTick
-          </span>
+          <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '32px', height: '32px', objectFit: 'contain' }} />
+          <span style={{ fontWeight: 800, fontSize: '1.2rem', letterSpacing: '-0.5px' }}>STPMS</span>
         </div>
         <div className={styles.spacer}></div>
         
