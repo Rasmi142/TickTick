@@ -1,66 +1,47 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+import React from 'react';
+import Link from 'next/link';
+import { TimelineWidget } from '@/components/dashboard/TimelineWidget';
+import { UrgentTasks } from '@/components/dashboard/UrgentTasks';
+import { TaskCharts } from '@/components/dashboard/TaskCharts';
+import styles from './Dashboard.module.css';
+import { PieChart, Activity } from 'lucide-react';
 
-export default function Home() {
+import { useAuth } from '@/context/AuthContext';
+import { useRouter } from 'next/navigation';
+
+export default function DashboardPage() {
+  const { user } = useAuth();
+  const router = useRouter();
+
+  React.useEffect(() => {
+    if (user?.role === 'admin') {
+      router.push('/admin');
+    }
+  }, [user, router]);
+
+  if (user?.role === 'admin') return null;
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className={`${styles.container} scroll-area animate-fade-in`}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <h2>Dashboard Overview</h2>
+        <div style={{ display: 'flex', gap: '12px' }}>
+          <Link href="/analytics" className="pill-button">
+            <PieChart size={16} /> Analytics
+          </Link>
+          <Link href="/activity" className="pill-button">
+            <Activity size={16} /> Activity Logs
+          </Link>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
+      <div className={styles.topSection}>
+        <TimelineWidget />
+        <UrgentTasks />
+      </div>
+      <div className={styles.bottomSection}>
+        <TaskCharts />
+      </div>
     </div>
   );
 }

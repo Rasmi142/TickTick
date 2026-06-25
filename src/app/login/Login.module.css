@@ -1,0 +1,125 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  margin: -24px; /* offset the layout padding if rendered inside it, though usually auth is separate */
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(-45deg, var(--card-yellow), var(--card-blue), var(--card-purple), var(--card-pink), var(--card-green), var(--card-yellow));
+  background-size: 600% 600%;
+  animation: gradientBG 25s linear infinite;
+  padding: 24px;
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* Floating Elements */
+.floatingElement {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+  animation: floatAnim 10s ease-in-out infinite;
+  z-index: 1;
+}
+
+.float1 { top: 15%; left: 10%; animation-delay: 0s; }
+.float2 { top: 70%; left: 15%; animation-delay: 2s; }
+.float3 { top: 25%; right: 12%; animation-delay: 4s; }
+.float4 { top: 80%; right: 18%; animation-delay: 1s; }
+.float5 { top: 45%; left: 85%; animation-delay: 3s; }
+
+@keyframes floatAnim {
+  0% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-30px) rotate(15deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px;
+  background: var(--panel-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  position: relative;
+  z-index: 10;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+  background: linear-gradient(-45deg, var(--card-yellow), var(--card-blue), var(--card-purple), var(--card-pink), var(--card-green), var(--card-yellow));
+  background-size: 600% 600%;
+  animation: gradientBG 25s linear infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.submitBtn {
+  margin-top: 16px;
+  background: linear-gradient(-45deg, var(--card-yellow), var(--card-blue), var(--card-purple), var(--card-pink), var(--card-green), var(--card-yellow));
+  background-size: 600% 600%;
+  animation: gradientBG 25s linear infinite;
+  color: #111;
+  font-weight: 700;
+  border: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.submitBtn:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+.error {
+  background: rgba(248, 113, 113, 0.1);
+  color: #f87171;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 24px;
+  font-size: 0.95rem;
+  text-align: center;
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  font-weight: 600;
+}
+
+.footer {
+  margin-top: 32px;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.link {
+  color: var(--card-blue);
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.link:hover {
+  color: var(--card-purple);
+  text-decoration: underline;
+}

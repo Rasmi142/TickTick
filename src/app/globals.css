@@ -1,40 +1,113 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #111114; /* Deep dark background */
+  --foreground: #ffffff;
+  --panel-bg: #1e1e24; /* Dark grey for inner panels */
+  
+  /* Sidebar Yellow */
+  --sidebar-yellow: #f8fb79;
+  
+  /* Card Colors */
+  --card-yellow: #ffe975;
+  --card-purple: #c394ff;
+  --card-pink: #ff8ab4;
+  --card-green: #7bf8a5;
+  --card-blue: #7bb5ff;
+  
+  /* Accents */
+  --accent-blue: #3b82f6;
+  --border: rgba(255, 255, 255, 0.05);
+  --border-strong: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  
+  /* Text */
+  --text-muted: #888899;
+  --text-dark: #111111; /* For text on bright cards */
+
+  --radius-sm: 12px;
+  --radius-md: 24px;
+  --z-modal: 1000;
+  --z-tooltip: 1100;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Beautiful Select Dropdowns */
+select {
+  appearance: none;
+  background-color: var(--panel-bg);
+  border: 1px solid var(--border-strong);
+  color: var(--text-main);
+  padding: 10px 36px 10px 12px;
+  border-radius: 8px;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  font-size: 0.9rem;
 }
-
-html {
-  height: 100%;
+select:focus {
+  border-color: var(--card-blue);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
+select option {
+  background-color: var(--panel-bg);
+  color: var(--text-main);
 }
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+select:hover {
+  background-color: rgba(255, 255, 255, 0.02);
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
   margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Remove default focus outlines that appear on reload/sign-in */
+main:focus, div:focus, section:focus, body:focus {
+  outline: none !important;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--sidebar-yellow);
+  color: var(--text-dark);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 a {
@@ -42,8 +115,77 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  outline: none;
+}
+
+/* Custom Scroll Area */
+.scroll-area {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Theme utility classes */
+.bg-yellow { background-color: var(--card-yellow); color: var(--text-dark); }
+.bg-purple { background-color: var(--card-purple); color: var(--text-dark); }
+.bg-pink { background-color: var(--card-pink); color: var(--text-dark); }
+.bg-green { background-color: var(--card-green); color: var(--text-dark); }
+.bg-blue { background-color: var(--card-blue); color: var(--text-dark); }
+
+.bg-panel { background-color: var(--panel-bg); }
+.text-muted { color: var(--text-muted); }
+.text-white { color: #ffffff !important; }
+
+.glass {
+  background: rgba(30, 30, 36, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.pill-button {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.pill-button:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.pill-button.active {
+  background-color: white;
+  color: var(--background);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
