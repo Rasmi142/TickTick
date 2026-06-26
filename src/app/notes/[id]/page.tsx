@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import api from '@/services/api';
 import { Note } from '@/types';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Lock, Trash2, Calendar, Edit2, Share2, Copy, Save, X, MessageCircle, Send, Globe, Briefcase } from 'lucide-react';
+import { ArrowLeft, Lock, Trash2, Calendar, Edit2, Share2, Copy, Save, X, MessageCircle, Send, Globe, Briefcase, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export default function NoteViewPage() {
@@ -18,7 +18,7 @@ export default function NoteViewPage() {
   const [error, setError] = useState('');
   
   const [isEditing, setIsEditing] = useState(false);
-  const [editData, setEditData] = useState({ title: '', content: '' });
+  const [editData, setEditData] = useState({ title: '', content: '', imageUrl: '' });
   const [showShare, setShowShare] = useState(false);
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function NoteViewPage() {
           }
           
           setNote(res.data);
-          setEditData({ title: res.data.title, content: res.data.content });
+          setEditData({ title: res.data.title, content: res.data.content, imageUrl: res.data.imageUrl || '' });
         } catch (e) {
           console.error(e);
           setError('Note not found or access denied.');
@@ -59,7 +59,7 @@ export default function NoteViewPage() {
 
   const handleUpdate = async () => {
     try {
-      const res = await api.put(`/notes/${id}`, { title: editData.title, content: editData.content });
+      const res = await api.put(`/notes/${id}`, { title: editData.title, content: editData.content, imageUrl: editData.imageUrl });
       setNote(res.data);
       setIsEditing(false);
     } catch (e) {
@@ -193,14 +193,32 @@ export default function NoteViewPage() {
                 onChange={e => setEditData({...editData, content: e.target.value})}
                 style={{ fontSize: '1.2rem', color: 'rgba(255,255,255,0.9)', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', padding: '16px', borderRadius: '12px', width: '100%', outline: 'none', minHeight: '300px', resize: 'vertical' }}
               />
+              
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginTop: '8px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.1)', padding: '8px 16px', borderRadius: '12px', cursor: 'pointer', color: 'white', border: '1px solid rgba(255,255,255,0.2)' }}>
+                  <ImageIcon size={18} /> {editData.imageUrl ? 'Change Image' : 'Add Image'}
+                  <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      const reader = new FileReader();
+                      reader.onloadend = () => setEditData({ ...editData, imageUrl: reader.result as string });
+                      reader.readAsDataURL(file);
+                    }
+                  }} />
+                </label>
+                {editData.imageUrl && (
+                  <Button onClick={() => setEditData({...editData, imageUrl: ''})} variant="ghost" style={{ padding: '8px 16px' }}>Remove Image</Button>
+                )}
+              </div>
+
               <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '16px' }}>
-                <Button onClick={() => setIsEditing(false)} variant="ghost" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><X size={18} /> Cancel</Button>
+                <Button onClick={() => { setIsEditing(false); setEditData({ title: note?.title || '', content: note?.content || '', imageUrl: note?.imageUrl || '' }); }} variant="ghost" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><X size={18} /> Cancel</Button>
                 <Button onClick={handleUpdate} variant="primary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Save size={18} /> Save Changes</Button>
               </div>
             </div>
           ) : (
             <>
-              <h1 style={{ fontSize: '3rem', fontWeight: 800, color: 'white', marginBottom: '16px', lineHeight: 1.2, paddingRight: '120px' }}>
+              <h1 style={{ fontSize: '3rem', fontWeight: 800, color: 'white', marginBottom: '16px', lineHeight: 1.2, paddingRight: '120px', wordBreak: 'break-word' }}>
                 {note.title || 'Untitled Note'}
               </h1>
               
@@ -210,7 +228,7 @@ export default function NoteViewPage() {
                 </span>
               </div>
 
-              <div style={{ fontSize: '1.2rem', color: 'rgba(255,255,255,0.9)', lineHeight: 1.8, letterSpacing: '0.2px' }}>
+              <div style={{ fontSize: '1.2rem', color: 'rgba(255,255,255,0.9)', lineHeight: 1.8, letterSpacing: '0.2px', wordBreak: 'break-word' }}>
                 {renderContent(note.content)}
               </div>
             </>
