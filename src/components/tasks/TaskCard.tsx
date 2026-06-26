@@ -1,7 +1,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Task } from '@/types';
-import { Calendar, Tag, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Calendar, Tag, AlertCircle, CheckCircle2, Paperclip, CheckSquare } from 'lucide-react';
 import styles from './TaskCard.module.css';
 
 interface TaskCardProps {
@@ -83,11 +83,42 @@ export const TaskCard: React.FC<TaskCardProps> = ({
           </span>
         </div>
         
-        {task.assignedMembers && (
-          <div style={{ marginTop: '12px', fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontWeight: 600 }}>Team:</span> {task.assignedMembers}
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
+          {task.tags && task.tags.map(t => (
+            <span key={t} style={{ background: 'rgba(0,0,0,0.1)', padding: '2px 8px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 600 }}>#{t}</span>
+          ))}
+        </div>
+
+        <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '12px', color: '#475569', fontSize: '0.85rem', fontWeight: 600 }}>
+            {task.subtasks && task.subtasks.length > 0 && (
+              <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <CheckSquare size={14} />
+                {task.subtasks.filter(s => s.isCompleted).length}/{task.subtasks.length}
+              </span>
+            )}
+            {task.attachments && task.attachments.length > 0 && (
+              <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <Paperclip size={14} /> {task.attachments.length}
+              </span>
+            )}
           </div>
-        )}
+
+          {task.assignees && task.assignees.length > 0 && (
+            <div style={{ display: 'flex', gap: '4px' }}>
+              {task.assignees.slice(0, 3).map((a, i) => (
+                <div key={i} title={a} style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#fff', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700, border: '2px solid rgba(0,0,0,0.1)' }}>
+                  {a.charAt(0).toUpperCase()}
+                </div>
+              ))}
+              {task.assignees.length > 3 && (
+                <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: 'rgba(0,0,0,0.1)', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 700, border: '2px solid rgba(0,0,0,0.1)' }}>
+                  +{task.assignees.length - 3}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

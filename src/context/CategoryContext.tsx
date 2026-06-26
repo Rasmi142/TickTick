@@ -41,6 +41,15 @@ export const CategoryProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     fetchCategories();
+    
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'ticktick_categories') {
+        fetchCategories();
+      }
+    };
+    
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, [user]);
 
   const addCategory = async (categoryName: string) => {

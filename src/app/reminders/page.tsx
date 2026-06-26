@@ -86,7 +86,7 @@ export default function RemindersPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', borderBottom: '1px solid #e2e8f0', paddingBottom: '16px' }}>
               <Mail size={24} color="#64748b" />
               <div>
-                <p style={{ fontSize: '0.8rem', color: '#64748b' }}>From: STPMS Notifications</p>
+                <p style={{ fontSize: '0.8rem', color: '#64748b' }}>From: TICKTICK Notifications</p>
                 <p style={{ fontWeight: 600 }}>Subject: Your Daily Task Summary ({reminderTime})</p>
               </div>
             </div>
@@ -105,7 +105,7 @@ export default function RemindersPage() {
             </div>
 
             <button style={{ background: '#3b82f6', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: '4px', fontWeight: 600, width: '100%', marginTop: '16px' }}>
-              Open STPMS Dashboard
+              Open TICKTICK Dashboard
             </button>
           </div>
         </div>

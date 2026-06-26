@@ -63,9 +63,12 @@ export default function RegisterPage() {
       </div>
 
       <div className={styles.card}>
-        <div className={styles.header}>
-          <h1 className="text-gradient">Create Account</h1>
-          <p className={styles.subtitle}>Join STPMS to manage your tasks</p>
+        <div className={styles.header} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', marginBottom: '32px' }}>
+          <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '200px', height: '80px', objectFit: 'contain' }} />
+          <div>
+            <h1 className="text-gradient" style={{ marginBottom: '8px' }}>Create Account</h1>
+            <p className={styles.subtitle}>Join TICKTICK to manage your tasks</p>
+          </div>
         </div>
 
         {error && <div className={styles.error}>{error}</div>}

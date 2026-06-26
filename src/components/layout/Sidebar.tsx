@@ -48,7 +48,13 @@ export const Sidebar = () => {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.logoContainer} style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
-        <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '48px', height: '48px', objectFit: 'contain' }} />
+        <div className={styles.avatar} style={{ overflow: 'hidden' }}>
+          {user?.avatarUrl ? (
+            <img src={user.avatarUrl} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          ) : (
+            <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{user?.name?.charAt(0).toUpperCase() || 'U'}</span>
+          )}
+        </div>
       </div>
       
       <nav className={styles.nav}>

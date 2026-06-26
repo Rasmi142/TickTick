@@ -3,8 +3,9 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import api from '@/services/api';
-import { Activity, Clock, User } from 'lucide-react';
+import { Activity, Clock, User, Download, FileText, ChevronLeft, ChevronRight } from 'lucide-react';
 import styles from '../../tasks/Tasks.module.css';
+import { Input } from '@/components/ui/Input';
 
 interface ActivityLog {
   _id: string;
@@ -18,35 +19,115 @@ interface ActivityLog {
 export default function AdminActivityPage() {
   const { user } = useAuth();
   const router = useRouter();
+  
   const [logs, setLogs] = useState<ActivityLog[]>([]);
   const [loading, setLoading] = useState(true);
+  
+  // Pagination & Filtering
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [search, setSearch] = useState('');
+  const limit = 15;
+
+  const fetchLogs = async () => {
+    try {
+      const res = await api.get(`/admin/activity?page=${page}&limit=${limit}&search=${encodeURIComponent(search)}`);
+      setLogs(res.data.data || []);
+      setTotal(res.data.total || 0);
+    } catch (error) {
+      console.error('Failed to fetch activity logs', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (user && user.role !== 'admin') {
       router.push('/');
       return;
     }
-
-    const fetchLogs = async () => {
-      try {
-        const res = await api.get('/admin/activity');
-        setLogs(res.data);
-      } catch (error) {
-        console.error('Failed to fetch activity logs', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     if (user?.role === 'admin') {
       fetchLogs();
     }
-  }, [user, router]);
+  }, [user, router, page, search]);
+
+  const handleExportCSV = () => {
+    const csvRows = ['Date,User,Action,Details'];
+    logs.forEach(log => {
+      csvRows.push(`"${new Date(log.createdAt).toLocaleString()}","${log.userName}","${log.action}","${log.details}"`);
+    });
+    const blob = new Blob([csvRows.join('\\n')], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'TICKTICK_Activity_Logs.csv';
+    a.click();
+  };
+  
+  const handleExportPDF = async () => {
+    const html2canvas = (await import('html2canvas')).default;
+    const { jsPDF } = await import('jspdf');
+    
+    const exportDiv = document.createElement('div');
+    exportDiv.style.position = 'absolute';
+    exportDiv.style.left = '-9999px';
+    exportDiv.style.top = '-9999px';
+    exportDiv.style.width = '1200px';
+    exportDiv.style.background = '#fff';
+    exportDiv.style.color = '#000';
+    exportDiv.style.padding = '40px';
+    exportDiv.style.fontFamily = 'sans-serif';
+    
+    let tableHTML = `
+      <h1 style="color: #111; margin-bottom: 20px;">TICKTICK Activity Logs</h1>
+      <p style="color: #666; margin-bottom: 30px;">Generated on ${new Date().toLocaleDateString()}</p>
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr style="background: #f1f5f9; color: #334155; text-align: left;">
+            <th style="padding: 12px; border-bottom: 2px solid #cbd5e1;">Date & Time</th>
+            <th style="padding: 12px; border-bottom: 2px solid #cbd5e1;">User</th>
+            <th style="padding: 12px; border-bottom: 2px solid #cbd5e1;">Action</th>
+            <th style="padding: 12px; border-bottom: 2px solid #cbd5e1;">Details</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+    
+    logs.forEach((log, i) => {
+      const bg = i % 2 === 0 ? '#ffffff' : '#f8fafc';
+      tableHTML += `
+        <tr style="background: ${bg};">
+          <td style="padding: 12px; border-bottom: 1px solid #e2e8f0;">${new Date(log.createdAt).toLocaleString()}</td>
+          <td style="padding: 12px; border-bottom: 1px solid #e2e8f0; font-weight: 600;">${log.userName}</td>
+          <td style="padding: 12px; border-bottom: 1px solid #e2e8f0;">${log.action}</td>
+          <td style="padding: 12px; border-bottom: 1px solid #e2e8f0;">${log.details}</td>
+        </tr>
+      `;
+    });
+    
+    tableHTML += `</tbody></table>`;
+    exportDiv.innerHTML = tableHTML;
+    document.body.appendChild(exportDiv);
+    
+    const canvas = await html2canvas(exportDiv, { scale: 2 });
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF('l', 'mm', 'a4');
+    
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+    
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+    pdf.save('TICKTICK_Activity_Logs.pdf');
+    
+    document.body.removeChild(exportDiv);
+  };
+
+  const totalPages = Math.ceil(total / limit);
 
   if (!user || user.role !== 'admin') return null;
 
   return (
-    <div className={`${styles.container} scroll-area animate-fade-in`}>
+    <div className={\`\${styles.container} scroll-area animate-fade-in\`}>
       <header className={styles.header}>
         <div>
           <h1 className="text-gradient" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -57,6 +138,20 @@ export default function AdminActivityPage() {
       </header>
 
       <div style={{ background: 'var(--panel-bg)', padding: '32px', borderRadius: 'var(--radius-lg)', border: '1px solid rgba(255,255,255,0.05)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
+          <Input 
+            value={search} 
+            onChange={(e) => setSearch(e.target.value)} 
+            placeholder="Search logs..." 
+            style={{ width: '300px' }}
+          />
+          
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+            <button onClick={handleExportCSV} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.1)', color: '#fff', border: 'none', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600 }}><FileText size={16} /> CSV</button>
+            <button onClick={handleExportPDF} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'var(--card-pink)', color: '#111', border: 'none', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600 }}><Download size={16} /> PDF</button>
+          </div>
+        </div>
+
         {loading ? (
           <p style={{ color: 'var(--text-muted)' }}>Loading activity logs...</p>
         ) : logs.length === 0 ? (
@@ -105,6 +200,27 @@ export default function AdminActivityPage() {
                 </div>
               </div>
             ))}
+            
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '24px', paddingTop: '24px', borderTop: '1px solid var(--border-light)' }}>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                  Showing {Math.min((page - 1) * limit + 1, total)} to {Math.min(page * limit, total)} of {total} logs
+                </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button 
+                    disabled={page === 1}
+                    onClick={() => setPage(p => p - 1)}
+                    style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-light)', color: page === 1 ? 'var(--text-muted)' : '#fff', padding: '8px 12px', borderRadius: '6px', cursor: page === 1 ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center' }}
+                  ><ChevronLeft size={16} /> Prev</button>
+                  <button 
+                    disabled={page === totalPages}
+                    onClick={() => setPage(p => p + 1)}
+                    style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-light)', color: page === totalPages ? 'var(--text-muted)' : '#fff', padding: '8px 12px', borderRadius: '6px', cursor: page === totalPages ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center' }}
+                  >Next <ChevronRight size={16} /></button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

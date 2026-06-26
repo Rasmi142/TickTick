@@ -41,6 +41,15 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     fetchTasks();
+    
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'ticktick_tasks' || e.key === 'ticktick_users') {
+        fetchTasks();
+      }
+    };
+    
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, [user]);
 
   const addTask = async (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => {

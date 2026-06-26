@@ -19,7 +19,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   const checkAuth = async () => {
-    const token = localStorage.getItem('stpms_token');
+    const token = localStorage.getItem('ticktick_token');
     if (!token) {
       setLoading(false);
       return;
@@ -35,7 +35,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(userData);
     } catch (error) {
       console.error('Auth check failed:', error);
-      localStorage.removeItem('stpms_token');
+      localStorage.removeItem('ticktick_token');
       setUser(null);
     } finally {
       setLoading(false);
@@ -44,15 +44,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     checkAuth();
+    
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'ticktick_token' || e.key === 'ticktick_users') {
+        checkAuth();
+      }
+    };
+    
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
   const login = (token: string, newUser: User) => {
-    localStorage.setItem('stpms_token', token);
+    localStorage.setItem('ticktick_token', token);
     setUser(newUser);
   };
 
   const logout = () => {
-    localStorage.removeItem('stpms_token');
+    localStorage.removeItem('ticktick_token');
     setUser(null);
   };
 

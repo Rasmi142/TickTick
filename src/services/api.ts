@@ -4,13 +4,16 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 const getUserId = () => {
   if (typeof window === 'undefined') throw new Error('Not in browser');
-  const token = localStorage.getItem('stpms_token');
+  const token = localStorage.getItem('ticktick_token');
   if (!token) throw new Error('Unauthorized');
   return token.replace('mock-token-', '');
 };
 
-const handleRequest = async (method: string, url: string, data?: any) => {
+const handleRequest = async (method: string, fullUrl: string, data?: any) => {
   await delay(200); // Simulate network latency
+
+  const [url, queryString] = fullUrl.split('?');
+  const params = new URLSearchParams(queryString || '');
 
   try {
     // Auth routes
@@ -21,11 +24,11 @@ const handleRequest = async (method: string, url: string, data?: any) => {
       return { data: mockDB.login(data) };
     }
     if (url === '/auth/profile' && method === 'GET') {
-      const token = localStorage.getItem('stpms_token') || '';
+      const token = localStorage.getItem('ticktick_token') || '';
       return { data: mockDB.getProfile(token) };
     }
     if (url === '/auth/profile' && method === 'PUT') {
-      const token = localStorage.getItem('stpms_token') || '';
+      const token = localStorage.getItem('ticktick_token') || '';
       return { data: mockDB.updateProfile(token, data) };
     }
 
@@ -42,7 +45,10 @@ const handleRequest = async (method: string, url: string, data?: any) => {
       return { data: mockDB.getAdminStats() };
     }
     if (url === '/admin/users' && method === 'GET') {
-      return { data: mockDB.getAdminUsers() };
+      const page = params.get('page') ? parseInt(params.get('page')!) : 1;
+      const limit = params.get('limit') ? parseInt(params.get('limit')!) : 10;
+      const search = params.get('search') || '';
+      return { data: mockDB.getAdminUsers(page, limit, search) };
     }
     if (url.startsWith('/admin/users/') && method === 'GET') {
       const id = url.split('/').pop();
@@ -55,7 +61,10 @@ const handleRequest = async (method: string, url: string, data?: any) => {
       return { data: mockDB.getAdminAllCategories() };
     }
     if (url === '/admin/activity' && method === 'GET') {
-      return { data: mockDB.getAdminAllActivityLogs() };
+      const page = params.get('page') ? parseInt(params.get('page')!) : 1;
+      const limit = params.get('limit') ? parseInt(params.get('limit')!) : 10;
+      const search = params.get('search') || '';
+      return { data: mockDB.getAdminAllActivityLogs(page, limit, search) };
     }
     if (url === '/admin/notifications' && method === 'GET') {
       return { data: mockDB.getAdminAllNotifications() };
@@ -77,6 +86,12 @@ const handleRequest = async (method: string, url: string, data?: any) => {
       mockDB.deleteUser(id);
       return { data: { success: true } };
     }
+    if (url === '/admin/users/bulk-delete' && method === 'POST') {
+      return { data: mockDB.bulkDeleteUsers(data.userIds) };
+    }
+    if (url === '/admin/users/bulk-status' && method === 'POST') {
+      return { data: mockDB.bulkToggleUserStatus(data.userIds, data.isActive) };
+    }
 
     // Categories
     if (url === '/categories' && method === 'GET') {
@@ -86,13 +101,29 @@ const handleRequest = async (method: string, url: string, data?: any) => {
       return { data: mockDB.addCategory(userId, data) };
     }
     if (url.startsWith('/categories/') && method === 'PUT') {
-      const id = url.split('/').pop()!;
+      const id = url.split('/')[2];
       return { data: mockDB.updateCategory(userId, id, data) };
     }
     if (url.startsWith('/categories/') && method === 'DELETE') {
-      const id = url.split('/').pop()!;
+      const id = url.split('/')[2];
       mockDB.deleteCategory(userId, id);
-      return { data: { message: 'Deleted' } };
+      return { data: { success: true } };
+    }
+
+    // Teams
+    if (url === '/team/members' && method === 'GET') {
+      return { data: mockDB.getMyTeamMembers(userId) };
+    }
+    if (url === '/team/invite' && method === 'POST') {
+      return { data: mockDB.inviteTeamMember(userId, data.email, data.role) };
+    }
+    if (url.startsWith('/team/members/') && method === 'PUT') {
+      const id = url.split('/')[3];
+      return { data: mockDB.updateTeamMember(userId, id, data.role) };
+    }
+    if (url.startsWith('/team/members/') && method === 'DELETE') {
+      const id = url.split('/')[3];
+      return { data: mockDB.removeTeamMember(userId, id) };
     }
 
     // Tasks

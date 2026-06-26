@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
-import { Moon, Sun, Trash2, Monitor, User, Mail, Shield, CheckCircle2 } from 'lucide-react';
+import { Moon, Sun, Trash2, Monitor, User, Mail, Shield, CheckCircle2, Camera } from 'lucide-react';
 import styles from '../tasks/Tasks.module.css';
 
 export default function SettingsPage() {
@@ -14,12 +14,12 @@ export default function SettingsPage() {
 
   // Profile State
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [profileData, setProfileData] = useState({ name: '', email: '' });
+  const [profileData, setProfileData] = useState({ name: '', email: '', avatarUrl: '', password: '' });
   const [profileSuccess, setProfileSuccess] = useState('');
 
   // Load initial data
   useEffect(() => {
-    const savedTheme = localStorage.getItem('stpms_theme') || 'dark';
+    const savedTheme = localStorage.getItem('ticktick_theme') || 'dark';
     setTheme(savedTheme);
   }, []);
 
@@ -28,6 +28,8 @@ export default function SettingsPage() {
       setProfileData({
         name: user.name || '',
         email: user.email || '',
+        avatarUrl: user.avatarUrl || '',
+        password: ''
       });
     }
   }, [user]);
@@ -35,7 +37,7 @@ export default function SettingsPage() {
   // Handlers
   const handleThemeChange = (newTheme: string) => {
     setTheme(newTheme);
-    localStorage.setItem('stpms_theme', newTheme);
+    localStorage.setItem('ticktick_theme', newTheme);
     if (newTheme === 'light') {
       alert("Light theme selected. (Mock functionality).");
     }
@@ -44,12 +46,26 @@ export default function SettingsPage() {
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await updateProfile(profileData);
+      const updates = { ...profileData };
+      if (!updates.password) delete (updates as any).password;
+      
+      await updateProfile(updates);
       setIsEditingProfile(false);
       setProfileSuccess('Profile updated successfully!');
       setTimeout(() => setProfileSuccess(''), 3000);
     } catch (error) {
       console.error('Failed to update profile', error);
+    }
+  };
+
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileData(prev => ({ ...prev, avatarUrl: reader.result as string }));
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -95,6 +111,28 @@ export default function SettingsPage() {
           )}
 
           <form onSubmit={handleProfileSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div style={{ display: 'flex', gap: '24px', alignItems: 'center', marginBottom: '24px' }}>
+              <div style={{ position: 'relative', width: '100px', height: '100px' }}>
+                <div style={{ width: '100px', height: '100px', borderRadius: '50%', background: 'var(--card-purple)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                  {profileData.avatarUrl ? (
+                    <img src={profileData.avatarUrl} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <span style={{ fontSize: '2.5rem', fontWeight: 800, color: '#111' }}>{profileData.name ? profileData.name.charAt(0).toUpperCase() : 'U'}</span>
+                  )}
+                </div>
+                {isEditingProfile && (
+                  <label style={{ position: 'absolute', bottom: 0, right: 0, background: 'var(--card-blue)', padding: '8px', borderRadius: '50%', cursor: 'pointer', color: '#111', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+                    <Camera size={16} />
+                    <input type="file" accept="image/*" onChange={handleAvatarUpload} style={{ display: 'none' }} />
+                  </label>
+                )}
+              </div>
+              <div style={{ flex: 1 }}>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 4px 0' }}>{user?.name}</h3>
+                <p style={{ color: 'var(--text-muted)', margin: 0 }}>{user?.role === 'admin' ? 'Administrator' : 'User Account'}</p>
+              </div>
+            </div>
+
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
               <div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
@@ -130,16 +168,20 @@ export default function SettingsPage() {
               </label>
               <input 
                 type="password" 
-                value="********"
-                disabled
-                style={{ width: '100%', padding: '12px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px', color: 'var(--text-muted)' }}
+                value={isEditingProfile ? profileData.password : "********"}
+                onChange={(e) => setProfileData({...profileData, password: e.target.value})}
+                disabled={!isEditingProfile}
+                placeholder={isEditingProfile ? "Leave blank to keep unchanged" : ""}
+                style={{ width: '100%', padding: '12px', background: isEditingProfile ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: isEditingProfile ? 'white' : 'var(--text-muted)' }}
               />
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '6px' }}>Password changes are managed by your identity provider.</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '6px' }}>
+                {isEditingProfile ? "Enter a new password to change it." : "Manage your secure password."}
+              </p>
             </div>
 
             {isEditingProfile && (
               <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
-                <button type="button" onClick={() => { setIsEditingProfile(false); setProfileData({ name: user?.name || '', email: user?.email || '' }); }} style={{ flex: 1, padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.1)', color: 'white', fontWeight: 600 }}>Cancel</button>
+                <button type="button" onClick={() => { setIsEditingProfile(false); setProfileData({ name: user?.name || '', email: user?.email || '', avatarUrl: user?.avatarUrl || '', password: '' }); }} style={{ flex: 1, padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.1)', color: 'white', fontWeight: 600 }}>Cancel</button>
                 <button type="submit" style={{ flex: 1, padding: '12px', borderRadius: '8px', background: 'var(--card-blue)', color: '#111', fontWeight: 600 }}>Save Profile</button>
               </div>
             )}
@@ -203,7 +245,7 @@ export default function SettingsPage() {
             <Trash2 size={20} /> Danger Zone
           </h2>
           <p style={{ color: 'var(--text-muted)', marginBottom: '24px', fontSize: '0.9rem', lineHeight: 1.5 }}>
-            Once you delete your data, there is no going back. This will completely wipe all tasks, categories, activity logs, and local storage data associated with your STPMS account.
+            Once you delete your data, there is no going back. This will completely wipe all tasks, categories, activity logs, and local storage data associated with your TICKTICK account.
           </p>
           <button 
             onClick={handleClearData}

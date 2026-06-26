@@ -7,8 +7,8 @@ import { NotificationProvider } from '@/context/NotificationContext';
 import { AppLayout } from '@/components/layout/AppLayout';
 
 export const metadata: Metadata = {
-  title: 'STPMS - Smart Task & Productivity Management System',
-  description: 'Manage your work with intelligent precision using STPMS.',
+  title: 'TICKTICK - Smart Task & Productivity Management System',
+  description: 'Manage your work with intelligent precision using TICKTICK.',
 };
 
 export default function RootLayout({
@@ -17,7 +17,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <AuthProvider>
           <CategoryProvider>

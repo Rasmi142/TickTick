@@ -33,8 +33,7 @@ export const TopNav = () => {
     <header className={styles.header}>
       <div className={styles.container}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '32px', height: '32px', objectFit: 'contain' }} />
-          <span style={{ fontWeight: 800, fontSize: '1.2rem', letterSpacing: '-0.5px' }}>STPMS</span>
+          <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '150px', height: '40px', objectFit: 'contain' }} />
         </div>
         <div className={styles.spacer}></div>
         
@@ -79,8 +78,12 @@ export const TopNav = () => {
           
           <div style={{ position: 'relative' }} ref={profileDropdownRef}>
             <button className={styles.profile} onClick={() => setShowProfileDropdown(!showProfileDropdown)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}>
-              <div className={styles.avatar}>
-                {user?.name?.charAt(0).toUpperCase() || 'U'}
+              <div className={styles.avatar} style={{ overflow: 'hidden' }}>
+                {user?.avatarUrl ? (
+                  <img src={user.avatarUrl} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  user?.name?.charAt(0).toUpperCase() || 'U'
+                )}
               </div>
               <div className={styles.userInfo}>
                 <span className={styles.userName}>{user?.name || 'User'}</span>

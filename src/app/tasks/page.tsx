@@ -6,6 +6,7 @@ import { Task } from '@/types';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { Select } from '@/components/ui/Select';
 import { TaskCard } from '@/components/tasks/TaskCard';
 import { TaskForm } from '@/components/tasks/TaskForm';
 import { Plus, Search, Filter, SortDesc, Folder, Clock } from 'lucide-react';
@@ -96,10 +97,51 @@ export default function TasksPage() {
               const html2canvas = (await import('html2canvas')).default;
               const { jsPDF } = await import('jspdf');
               
-              const element = document.getElementById('taskGridExport');
-              if (!element) return;
+              const exportDiv = document.createElement('div');
+              exportDiv.style.position = 'absolute';
+              exportDiv.style.left = '-9999px';
+              exportDiv.style.top = '-9999px';
+              exportDiv.style.width = '1200px';
+              exportDiv.style.background = '#fff';
+              exportDiv.style.color = '#000';
+              exportDiv.style.padding = '40px';
+              exportDiv.style.fontFamily = 'sans-serif';
               
-              const canvas = await html2canvas(element, { scale: 2 });
+              let tableHTML = `
+                <h1 style="color: #111; margin-bottom: 20px;">TICKTICK Task Report</h1>
+                <p style="color: #666; margin-bottom: 30px;">Generated on ${new Date().toLocaleDateString()}</p>
+                <table style="width: 100%; border-collapse: collapse;">
+                  <thead>
+                    <tr style="background: #f1f5f9; color: #334155; text-align: left;">
+                      <th style="padding: 12px; border-bottom: 2px solid #cbd5e1;">Task</th>
+                      <th style="padding: 12px; border-bottom: 2px solid #cbd5e1;">Status</th>
+                      <th style="padding: 12px; border-bottom: 2px solid #cbd5e1;">Priority</th>
+                      <th style="padding: 12px; border-bottom: 2px solid #cbd5e1;">Deadline</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+              `;
+              
+              filteredTasks.forEach((t, i) => {
+                const bg = i % 2 === 0 ? '#ffffff' : '#f8fafc';
+                const statusColor = t.status === 'completed' ? '#22c55e' : t.status === 'in-progress' ? '#3b82f6' : '#f59e0b';
+                const priorityColor = t.priority === 'high' ? '#ef4444' : t.priority === 'medium' ? '#f59e0b' : '#3b82f6';
+                
+                tableHTML += `
+                  <tr style="background: ${bg};">
+                    <td style="padding: 12px; border-bottom: 1px solid #e2e8f0; font-weight: 600;">${t.title}</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #e2e8f0; color: ${statusColor}; text-transform: capitalize;">${t.status.replace('-', ' ')}</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #e2e8f0; color: ${priorityColor}; text-transform: capitalize;">${t.priority}</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #e2e8f0;">${t.deadline ? new Date(t.deadline).toLocaleDateString() : 'N/A'}</td>
+                  </tr>
+                `;
+              });
+              
+              tableHTML += `</tbody></table>`;
+              exportDiv.innerHTML = tableHTML;
+              document.body.appendChild(exportDiv);
+              
+              const canvas = await html2canvas(exportDiv, { scale: 2 });
               const imgData = canvas.toDataURL('image/png');
               const pdf = new jsPDF('p', 'mm', 'a4');
               
@@ -107,7 +149,9 @@ export default function TasksPage() {
               const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
               
               pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-              pdf.save('STPMS_Tasks_Export.pdf');
+              pdf.save('TICKTICK_Tasks_Report.pdf');
+              
+              document.body.removeChild(exportDiv);
             }}
             style={{padding: '10px 24px', fontSize: '1rem', background: 'var(--card-pink)', color: '#111', fontWeight: 700}}
           >
@@ -134,39 +178,53 @@ export default function TasksPage() {
         
         <div className={styles.filterGroup}>
           <div className={styles.filterSelect}>
-            <Filter size={16} />
-            <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-              <option value="all">All Categories</option>
-              {categories.map(c => (
-                <option key={c.id} value={c.id}>{c.name || c.categoryName}</option>
-              ))}
-            </select>
+            <Filter size={16} style={{ color: 'var(--text-muted)' }} />
+            <Select 
+              value={categoryFilter} 
+              onChange={setCategoryFilter} 
+              options={[
+                { value: 'all', label: 'All Categories' },
+                ...categories.map(c => ({ value: c.id, label: c.name || c.categoryName || 'Unnamed' }))
+              ]} 
+            />
           </div>
 
           <div className={styles.filterSelect}>
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-              <option value="all">All Status</option>
-              <option value="pending">Pending</option>
-              <option value="in_progress">In Progress</option>
-              <option value="completed">Completed</option>
-            </select>
+            <Select 
+              value={statusFilter} 
+              onChange={setStatusFilter} 
+              options={[
+                { value: 'all', label: 'All Status' },
+                { value: 'pending', label: 'Pending' },
+                { value: 'in-progress', label: 'In Progress' },
+                { value: 'completed', label: 'Completed' }
+              ]} 
+            />
           </div>
           
           <div className={styles.filterSelect}>
-            <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)}>
-              <option value="all">All Priorities</option>
-              <option value="high">High Priority</option>
-              <option value="medium">Medium Priority</option>
-              <option value="low">Low Priority</option>
-            </select>
+            <Select 
+              value={priorityFilter} 
+              onChange={setPriorityFilter} 
+              options={[
+                { value: 'all', label: 'All Priorities' },
+                { value: 'high', label: 'High Priority' },
+                { value: 'medium', label: 'Medium Priority' },
+                { value: 'low', label: 'Low Priority' }
+              ]} 
+            />
           </div>
 
           <div className={styles.filterSelect}>
-            <SortDesc size={16} />
-            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-              <option value="deadline">Sort by Deadline</option>
-              <option value="created">Sort by Created Date</option>
-            </select>
+            <SortDesc size={16} style={{ color: 'var(--text-muted)' }} />
+            <Select 
+              value={sortBy} 
+              onChange={setSortBy} 
+              options={[
+                { value: 'deadline', label: 'Sort by Deadline' },
+                { value: 'created', label: 'Sort by Created Date' }
+              ]} 
+            />
           </div>
         </div>
       </div>

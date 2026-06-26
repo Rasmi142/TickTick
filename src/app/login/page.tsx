@@ -65,10 +65,10 @@ export default function LoginPage() {
 
       <div className={styles.card}>
         <div className={styles.header} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', marginBottom: '32px' }}>
-          <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '80px', height: '80px', objectFit: 'contain' }} />
+          <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '200px', height: '80px', objectFit: 'contain' }} />
           <div>
             <h1 className="text-gradient" style={{ marginBottom: '8px' }}>Welcome Back</h1>
-            <p className={styles.subtitle}>Sign in to continue to STPMS</p>
+            <p className={styles.subtitle}>Sign in to continue to TICKTICK</p>
           </div>
         </div>
 

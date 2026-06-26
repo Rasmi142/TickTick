@@ -9,6 +9,12 @@ export interface Category {
   name?: string;
 }
 
+export interface Subtask {
+  id: string;
+  title: string;
+  isCompleted: boolean;
+}
+
 export interface Task {
   id: string;
   _id?: string;
@@ -19,7 +25,10 @@ export interface Task {
   categoryId?: string | Category | any;
   status: TaskStatus;
   userId: string;
-  assignedMembers?: string;
+  assignees?: string[];
+  attachments?: string[];
+  tags?: string[];
+  subtasks?: Subtask[];
   createdAt: string;
   updatedAt: string;
 }
@@ -32,6 +41,22 @@ export interface User {
   password?: string;
   role: 'user' | 'admin';
   isActive?: boolean;
+  avatarUrl?: string;
+  teamId?: string;
+  settings?: any;
+}
+
+export interface TeamMember {
+  userId: string;
+  role: string;
+}
+
+export interface Team {
+  id: string;
+  _id?: string;
+  name: string;
+  ownerId: string;
+  members: TeamMember[];
 }
 
 export interface Notification {

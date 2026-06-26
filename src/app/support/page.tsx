@@ -43,7 +43,7 @@ export default function SupportPage() {
         </h1>
       </header>
       <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', maxWidth: '600px' }}>
-        Need assistance with STPMS? Check our frequently asked questions below or send a direct message to our support team.
+        Need assistance with TICKTICK? Check our frequently asked questions below or send a direct message to our support team.
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px', marginTop: '16px' }}>

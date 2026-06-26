@@ -1,4 +1,4 @@
-import { User, Task, Category, Notification } from '@/types';
+import { User, Task, Category, Notification, Team } from '@/types';
 
 // Helper to generate IDs
 const generateId = () => Math.random().toString(36).substring(2, 9);
@@ -6,7 +6,7 @@ const generateId = () => Math.random().toString(36).substring(2, 9);
 // Helper to get/set local storage
 const getStorage = <T>(key: string, defaultVal: T): T => {
   if (typeof window === 'undefined') return defaultVal;
-  const item = localStorage.getItem(`stpms_mock_${key}`);
+  const item = localStorage.getItem(`ticktick_mock_${key}`);
   if (item) {
     try {
       return JSON.parse(item);
@@ -19,7 +19,7 @@ const getStorage = <T>(key: string, defaultVal: T): T => {
 
 const setStorage = <T>(key: string, value: T) => {
   if (typeof window !== 'undefined') {
-    localStorage.setItem(`stpms_mock_${key}`, JSON.stringify(value));
+    localStorage.setItem(`ticktick_mock_${key}`, JSON.stringify(value));
   }
 };
 
@@ -35,6 +35,122 @@ class MockDB {
 
   get notifications(): Notification[] { return getStorage('notifications', []); }
   set notifications(val: Notification[]) { setStorage('notifications', val); }
+
+  get teams(): Team[] { return getStorage('teams', []); }
+  set teams(val: Team[]) { setStorage('teams', val); }
+
+  // Teams
+  createTeam(ownerId: string, name: string) {
+    const newTeam = {
+      _id: generateId(),
+      id: generateId(),
+      name,
+      ownerId,
+      members: [{ userId: ownerId, role: 'owner' }]
+    };
+    this.teams = [...this.teams, newTeam];
+    this.users = this.users.map(u => u._id === ownerId ? { ...u, teamId: newTeam._id } : u);
+    return newTeam;
+  }
+
+  getTeam(id: string) {
+    return this.teams.find(t => t._id === id);
+  }
+
+  updateTeam(id: string, updates: any) {
+    let updated: any = null;
+    this.teams = this.teams.map(t => {
+      if (t._id === id) {
+        updated = { ...t, ...updates };
+        return updated;
+      }
+      return t;
+    });
+    return updated;
+  }
+
+  getMyTeamMembers(userId: string) {
+    const user = this.users.find(u => u._id === userId);
+    if (!user) return [];
+    
+    if (!user.teamId) {
+      this.createTeam(userId, `${user.name}'s Team`);
+      return this.getMyTeamMembers(userId);
+    }
+    
+    const team = this.teams.find(t => t._id === user.teamId);
+    if (!team) return [];
+
+    return team.members.map((member: any) => {
+      const u = this.users.find((u: any) => u._id === member.userId);
+      if (!u) return null;
+      return {
+        id: u._id,
+        name: u.name,
+        email: u.email,
+        role: member.role,
+        status: member.status || 'Accepted',
+        avatar: u.avatarUrl || u.name.charAt(0).toUpperCase(),
+        joinedAt: new Date().toLocaleDateString()
+      };
+    }).filter(Boolean);
+  }
+
+  inviteTeamMember(userId: string, email: string, role: string) {
+    const user = this.users.find(u => u._id === userId);
+    if (!user || !user.teamId) throw new Error("No team found");
+    const team = this.teams.find(t => t._id === user.teamId);
+    if (!team) throw new Error("Team not found");
+
+    let invitee = this.users.find(u => u.email === email);
+    if (!invitee) {
+      invitee = this.register({ name: email.split('@')[0], email, password: 'password123', role: 'user' });
+    }
+
+    if (!team.members.find((m: any) => m.userId === invitee?._id)) {
+      team.members.push({ userId: invitee!._id!, role, status: 'Pending' });
+      invitee!.teamId = team._id;
+      this.users = [...this.users.filter(u => u._id !== invitee?._id), invitee!];
+      
+      const updatedTeam = { ...team };
+      this.teams = this.teams.map(t => t._id === team._id ? updatedTeam : t);
+    }
+    return this.getMyTeamMembers(userId);
+  }
+
+  updateTeamMember(userId: string, memberId: string, role: string) {
+    const user = this.users.find(u => u._id === userId);
+    if (!user || !user.teamId) throw new Error("No team found");
+    const team = this.teams.find(t => t._id === user.teamId);
+    if (!team) throw new Error("Team not found");
+
+    const member = team.members.find((m: any) => m.userId === memberId);
+    if (member) member.role = role;
+    
+    const updatedTeam = { ...team };
+    this.teams = this.teams.map(t => t._id === team._id ? updatedTeam : t);
+    
+    return this.getMyTeamMembers(userId);
+  }
+
+  removeTeamMember(userId: string, memberId: string) {
+    const user = this.users.find(u => u._id === userId);
+    if (!user || !user.teamId) throw new Error("No team found");
+    const team = this.teams.find(t => t._id === user.teamId);
+    if (!team) throw new Error("Team not found");
+
+    team.members = team.members.filter((m: any) => m.userId !== memberId);
+    const memberUser = this.users.find(u => u._id === memberId);
+    if (memberUser) {
+      memberUser.teamId = undefined;
+      this.users = [...this.users.filter(u => u._id !== memberId), memberUser];
+    }
+    
+    const updatedTeam = { ...team };
+    this.teams = this.teams.map(t => t._id === team._id ? updatedTeam : t);
+    
+    return this.getMyTeamMembers(userId);
+  }
 
   // Auth
   register(data: any) {
@@ -251,8 +367,15 @@ class MockDB {
     };
   }
 
-  getAdminUsers() {
-    return this.users.map(u => ({ ...u, password: undefined }));
+  getAdminUsers(page = 1, limit = 10, search = '') {
+    let usersList = this.users.map(u => ({ ...u, password: undefined }));
+    if (search) {
+      usersList = usersList.filter(u => u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase()));
+    }
+    const total = usersList.length;
+    const start = (page - 1) * limit;
+    const paginated = usersList.slice(start, start + limit);
+    return { data: paginated, total, page, limit };
   }
 
   getAdminUserById(id: string) {
@@ -275,11 +398,34 @@ class MockDB {
     return this.notifications;
   }
 
-  getAdminAllActivityLogs() {
-    return this.activityLogs.map(log => {
+  getAdminAllActivityLogs(page = 1, limit = 10, search = '') {
+    let logs = this.activityLogs.map(log => {
       const user = this.users.find(u => u._id === log.userId);
       return { ...log, userName: user?.name || 'Unknown User' };
     });
+    
+    if (search) {
+      logs = logs.filter(l => l.action.toLowerCase().includes(search.toLowerCase()) || l.details.toLowerCase().includes(search.toLowerCase()));
+    }
+    
+    const total = logs.length;
+    const start = (page - 1) * limit;
+    const paginated = logs.slice(start, start + limit);
+    return { data: paginated, total, page, limit };
+  }
+
+  bulkDeleteUsers(userIds: string[]) {
+    this.users = this.users.filter(u => !userIds.includes(u._id!));
+    this.tasks = this.tasks.filter(t => !userIds.includes(t.userId));
+    this.categories = this.categories.filter(c => !userIds.includes(c.userId!));
+    this.notifications = this.notifications.filter(n => !userIds.includes(n.userId));
+    this.activityLogs = this.activityLogs.filter(l => !userIds.includes(l.userId));
+    return { success: true };
+  }
+
+  bulkToggleUserStatus(userIds: string[], isActive: boolean) {
+    this.users = this.users.map(u => userIds.includes(u._id!) ? { ...u, isActive } : u);
+    return { success: true };
   }
 
   adminSendNotification(data: any) {
@@ -370,15 +516,15 @@ class MockDB {
   }
 
   initializeMockData() {
-    const adminExists = this.users.find(u => u.email === 'admin@stpms.com');
+    const adminExists = this.users.find(u => u.email === 'admin@ticktick.com');
     if (!adminExists) {
       console.log('Initializing Admin User...');
-      this.register({ name: 'Admin User', email: 'admin@stpms.com', password: 'password123', role: 'admin' });
+      this.register({ name: 'Admin User', email: 'admin@ticktick.com', password: 'password123', role: 'admin' });
     }
 
-    const demoExists = this.users.find(u => u.email === 'demo@stpms.com');
+    const demoExists = this.users.find(u => u.email === 'demo@ticktick.com');
     if (!demoExists) {
-      this.register({ name: 'Demo User', email: 'demo@stpms.com', password: 'password123', role: 'user' });
+      this.register({ name: 'Demo User', email: 'demo@ticktick.com', password: 'password123', role: 'user' });
     }
   }
 }

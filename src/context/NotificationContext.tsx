@@ -40,6 +40,15 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   useEffect(() => {
     fetchNotifications();
+    
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'ticktick_notifications') {
+        fetchNotifications();
+      }
+    };
+    
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, [user]);
 
   const markAsRead = async (id: string) => {

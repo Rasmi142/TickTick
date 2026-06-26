@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { useTask } from '@/context/TaskContext';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react';
+import { Select } from '@/components/ui/Select';
 import styles from '../tasks/Tasks.module.css';
 
 export default function CalendarPage() {
@@ -194,13 +195,41 @@ export default function CalendarPage() {
       <div style={{ background: 'var(--panel-bg)', borderRadius: 'var(--radius-lg)', boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
         <div style={{ padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-strong)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <button onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() - (view === 'month' ? 30 : view === 'week' ? 7 : 1)))} style={{ background: 'transparent', border: '1px solid var(--border-strong)', padding: '8px', borderRadius: '8px', cursor: 'pointer' }}><ChevronLeft /></button>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 700, minWidth: '200px', textAlign: 'center' }}>
-              {view === 'day' 
-                ? currentDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
-                : `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`}
-            </h2>
-            <button onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + (view === 'month' ? 30 : view === 'week' ? 7 : 1)))} style={{ background: 'transparent', border: '1px solid var(--border-strong)', padding: '8px', borderRadius: '8px', cursor: 'pointer' }}><ChevronRight /></button>
+            {view === 'month' ? (
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <Select 
+                  value={currentDate.getMonth().toString()} 
+                  onChange={(val) => {
+                    const newDate = new Date(currentDate);
+                    newDate.setMonth(parseInt(val));
+                    setCurrentDate(newDate);
+                  }} 
+                  options={monthNames.map((m, i) => ({ value: i.toString(), label: m }))} 
+                />
+                <Select 
+                  value={currentDate.getFullYear().toString()} 
+                  onChange={(val) => {
+                    const newDate = new Date(currentDate);
+                    newDate.setFullYear(parseInt(val));
+                    setCurrentDate(newDate);
+                  }} 
+                  options={Array.from({length: 10}, (_, i) => {
+                    const y = new Date().getFullYear() - 5 + i;
+                    return { value: y.toString(), label: y.toString() };
+                  })} 
+                />
+              </div>
+            ) : (
+              <>
+                <button onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() - (view === 'week' ? 7 : 1)))} style={{ background: 'transparent', border: '1px solid var(--border-strong)', padding: '8px', borderRadius: '8px', cursor: 'pointer', color: 'var(--text-main)' }}><ChevronLeft /></button>
+                <h2 style={{ fontSize: '1.5rem', fontWeight: 700, minWidth: '200px', textAlign: 'center' }}>
+                  {view === 'day' 
+                    ? currentDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+                    : `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`}
+                </h2>
+                <button onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + (view === 'week' ? 7 : 1)))} style={{ background: 'transparent', border: '1px solid var(--border-strong)', padding: '8px', borderRadius: '8px', cursor: 'pointer', color: 'var(--text-main)' }}><ChevronRight /></button>
+              </>
+            )}
           </div>
           <div style={{ display: 'flex', background: 'rgba(0,0,0,0.05)', padding: '4px', borderRadius: '8px' }}>
             {['month', 'week', 'day'].map((v) => (
