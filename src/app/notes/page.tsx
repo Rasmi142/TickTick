@@ -144,6 +144,17 @@ export default function NotesPage() {
             console.error(e);
           }
         }, 800);
+      } else if (securityModal.action === 'set' && securityModal.noteId) {
+        // Register fingerprint
+        setTimeout(async () => {
+          try {
+            const res = await api.put(`/notes/${securityModal.noteId}`, { isLocked: true, pin: 'BIO_ONLY' });
+            setNotes(notes.map(n => n._id === securityModal.noteId ? res.data : n));
+            closeSecurityModal();
+          } catch (e) {
+            console.error(e);
+          }
+        }, 800);
       }
     }, 1500);
   };
@@ -240,7 +251,10 @@ export default function NotesPage() {
                     <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleImageUpload} />
                   </label>
                 </div>
-                <Button onClick={handleSaveNote} variant="ghost" style={{ fontWeight: 600 }}>Close</Button>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <Button onClick={() => setIsEditorOpen(false)} variant="ghost" style={{ fontWeight: 600 }}>Cancel</Button>
+                  <Button onClick={handleSaveNote} variant="primary" style={{ fontWeight: 600 }}>Save Note</Button>
+                </div>
               </div>
             </>
           )}
@@ -311,6 +325,8 @@ export default function NotesPage() {
                 key={i}
                 id={`pin-${i}`}
                 type="password"
+                autoComplete="new-password"
+                data-lpignore="true"
                 className="pin-input"
                 maxLength={1}
                 value={p}
@@ -325,32 +341,32 @@ export default function NotesPage() {
           </div>
 
           <Button onClick={submitPinAction} variant="primary" style={{ width: '100%', marginBottom: '24px' }}>
-            {securityModal.action === 'set' ? 'Lock Note' : 'Unlock with PIN'}
+            {securityModal.action === 'set' ? 'Lock Note with PIN' : 'Unlock with PIN'}
           </Button>
 
-          {securityModal.action === 'unlock' && (
-            <>
-              <div style={{ display: 'flex', alignItems: 'center', width: '100%', gap: '16px', marginBottom: '24px' }}>
-                <div style={{ flex: 1, height: '1px', background: 'var(--border-light)' }}></div>
-                <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>OR</span>
-                <div style={{ flex: 1, height: '1px', background: 'var(--border-light)' }}></div>
-              </div>
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', width: '100%', gap: '16px', marginBottom: '24px' }}>
+              <div style={{ flex: 1, height: '1px', background: 'var(--border-light)' }}></div>
+              <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>OR</span>
+              <div style={{ flex: 1, height: '1px', background: 'var(--border-light)' }}></div>
+            </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
-                <p style={{ color: 'var(--text-muted)' }}>Scan Fingerprint to Unlock</p>
-                <div 
-                  className={`fingerprint-scanner ${isScanning ? 'scanning' : ''}`} 
-                  onClick={handleFingerprintScan}
-                  style={{ background: scanSuccess ? 'rgba(16, 185, 129, 0.2)' : '' }}
-                >
-                  <Fingerprint size={48} color={scanSuccess ? '#10b981' : 'var(--card-blue)'} />
-                </div>
-                <p style={{ fontSize: '0.85rem', color: scanSuccess ? '#10b981' : 'var(--card-blue)', opacity: 0.8, minHeight: '1.5em' }}>
-                  {isScanning ? 'Scanning biometrics...' : scanSuccess ? 'Identity Verified!' : 'Tap sensor to begin'}
-                </p>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
+              <p style={{ color: 'var(--text-muted)' }}>
+                {securityModal.action === 'set' ? 'Scan Fingerprint to Register Lock' : 'Scan Fingerprint to Unlock'}
+              </p>
+              <div 
+                className={`fingerprint-scanner ${isScanning ? 'scanning' : ''}`} 
+                onClick={handleFingerprintScan}
+                style={{ background: scanSuccess ? 'rgba(16, 185, 129, 0.2)' : '' }}
+              >
+                <Fingerprint size={48} color={scanSuccess ? '#10b981' : 'var(--card-blue)'} />
               </div>
-            </>
-          )}
+              <p style={{ fontSize: '0.85rem', color: scanSuccess ? '#10b981' : 'var(--card-blue)', opacity: 0.8, minHeight: '1.5em' }}>
+                {isScanning ? 'Scanning biometrics...' : scanSuccess ? (securityModal.action === 'set' ? 'Fingerprint Registered!' : 'Identity Verified!') : 'Tap sensor to begin'}
+              </p>
+            </div>
+          </>
         </div>
       </Modal>
 
