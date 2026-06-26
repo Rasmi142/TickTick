@@ -302,7 +302,7 @@ export default function NotesPage() {
                     <span style={{ fontWeight: 600, color: 'rgba(255,255,255,0.8)' }}>Tap to unlock</span>
                   </div>
                 ) : (
-                  <div className="line-clamp-2" style={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.95rem', lineHeight: 1.5 }}>
+                  <div className="line-clamp-2" style={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.95rem', lineHeight: 1.5, wordBreak: 'break-word' }}>
                     {renderContent(note.content)}
                   </div>
                 )}
