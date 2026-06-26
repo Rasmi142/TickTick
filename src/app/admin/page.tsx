@@ -115,7 +115,7 @@ export default function AdminPage() {
     users.forEach(u => {
       csvRows.push(`"${u.name}","${u.email}",${u.role},${u.isActive ? 'Active' : 'Deactivated'}`);
     });
-    const blob = new Blob([csvRows.join('\\n')], { type: 'text/csv' });
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

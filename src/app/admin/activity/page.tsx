@@ -56,7 +56,7 @@ export default function AdminActivityPage() {
     logs.forEach(log => {
       csvRows.push(`"${new Date(log.createdAt).toLocaleString()}","${log.userName}","${log.action}","${log.details}"`);
     });
-    const blob = new Blob([csvRows.join('\\n')], { type: 'text/csv' });
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -127,7 +127,7 @@ export default function AdminActivityPage() {
   if (!user || user.role !== 'admin') return null;
 
   return (
-    <div className={\`\${styles.container} scroll-area animate-fade-in\`}>
+    <div className={`${styles.container} scroll-area animate-fade-in`}>
       <header className={styles.header}>
         <div>
           <h1 className="text-gradient" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
