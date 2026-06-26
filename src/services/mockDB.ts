@@ -69,7 +69,7 @@ class MockDB {
     return updated;
   }
 
-  getMyTeamMembers(userId: string) {
+  getMyTeamMembers(userId: string): any[] {
     const user = this.users.find(u => u._id === userId);
     if (!user) return [];
     

@@ -49,6 +49,7 @@ export interface User {
 export interface TeamMember {
   userId: string;
   role: string;
+  status?: string;
 }
 
 export interface Team {
