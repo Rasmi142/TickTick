@@ -114,6 +114,10 @@ const handleRequest = async (method: string, fullUrl: string, data?: any) => {
     if (url === '/notes' && method === 'GET') {
       return { data: mockDB.getNotes(userId) };
     }
+    if (url.startsWith('/notes/') && method === 'GET') {
+      const id = url.split('/')[2];
+      return { data: mockDB.getNoteById(userId, id) };
+    }
     if (url === '/notes' && method === 'POST') {
       return { data: mockDB.addNote(userId, data) };
     }

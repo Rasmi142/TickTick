@@ -8,9 +8,11 @@ import { Lock, Unlock, Image as ImageIcon, Plus, Palette, X, Fingerprint, Trash2
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { useRouter } from 'next/navigation';
 
 export default function NotesPage() {
   const { user } = useAuth();
+  const router = useRouter();
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -115,7 +117,9 @@ export default function NotesPage() {
         try {
           const res = await api.put(`/notes/${securityModal.noteId}`, { isLocked: false, pin: null });
           setNotes(notes.map(n => n._id === securityModal.noteId ? res.data : n));
+          const unlockedId = securityModal.noteId;
           closeSecurityModal();
+          router.push(`/notes/${unlockedId}`);
         } catch (e) {
           console.error(e);
         }
@@ -139,7 +143,9 @@ export default function NotesPage() {
           try {
             const res = await api.put(`/notes/${securityModal.noteId}`, { isLocked: false, pin: null });
             setNotes(notes.map(n => n._id === securityModal.noteId ? res.data : n));
+            const unlockedId = securityModal.noteId;
             closeSecurityModal();
+            router.push(`/notes/${unlockedId}`);
           } catch (e) {
             console.error(e);
           }
@@ -268,20 +274,21 @@ export default function NotesPage() {
           @media (min-width: 600px) { .masonry-container { column-count: 2; } }
           @media (min-width: 900px) { .masonry-container { column-count: 3; } }
           @media (min-width: 1200px) { .masonry-container { column-count: 4; } }
-          .note-card { break-inside: avoid; margin-bottom: 16px; border-radius: 12px; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.2s; }
+          .note-card { break-inside: avoid; margin-bottom: 16px; border-radius: 12px; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.2s; cursor: pointer; }
           .note-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.4); }
-          .note-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); cursor: pointer; flex-direction: column; gap: 12px; }
+          .note-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); cursor: pointer; flex-direction: column; gap: 12px; z-index: 5; }
           .fingerprint-scanner { width: 80px; height: 80px; border-radius: 50%; border: 2px solid var(--card-blue); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; cursor: pointer; background: rgba(59, 130, 246, 0.1); }
           .fingerprint-scanner::after { content: ''; position: absolute; top: -100%; left: 0; width: 100%; height: 10px; background: rgba(59, 130, 246, 0.8); box-shadow: 0 0 20px 5px rgba(59, 130, 246, 0.5); }
           .scanning::after { animation: scan 1.5s infinite linear; }
           @keyframes scan { 0% { top: -10%; } 50% { top: 110%; } 100% { top: -10%; } }
           .pin-input { width: 50px; height: 60px; text-align: center; font-size: 2rem; background: rgba(0,0,0,0.3); border: 2px solid var(--border-light); border-radius: 12px; color: white; outline: none; }
           .pin-input:focus { border-color: var(--card-blue); }
+          .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         `}</style>
         
         <div className="masonry-container">
           {notes.map(note => (
-            <div key={note._id} className="note-card" style={{ background: note.color }}>
+            <div key={note._id} className="note-card" style={{ background: note.color }} onClick={() => { if (!note.isLocked) router.push(`/notes/${note._id}`); }}>
               {/* Note Content */}
               {note.imageUrl && !note.isLocked && <img src={note.imageUrl} alt="Attached" style={{ width: '100%', display: 'block', maxHeight: '300px', objectFit: 'cover' }} />}
               
@@ -290,22 +297,22 @@ export default function NotesPage() {
                 
                 {/* Lock Overlay */}
                 {note.isLocked ? (
-                  <div className="note-overlay" onClick={() => handleLockToggle(note)}>
+                  <div className="note-overlay" onClick={(e) => { e.stopPropagation(); handleLockToggle(note); }}>
                     <Lock size={48} color="rgba(255,255,255,0.8)" />
                     <span style={{ fontWeight: 600, color: 'rgba(255,255,255,0.8)' }}>Tap to unlock</span>
                   </div>
                 ) : (
-                  <div style={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.95rem', lineHeight: 1.5 }}>
+                  <div className="line-clamp-2" style={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.95rem', lineHeight: 1.5 }}>
                     {renderContent(note.content)}
                   </div>
                 )}
 
                 {/* Note Actions */}
-                <div style={{ position: 'absolute', bottom: '12px', right: '12px', display: 'flex', gap: '8px', opacity: note.isLocked ? 0 : 1, transition: 'opacity 0.2s' }}>
-                  <button onClick={() => handleLockToggle(note)} style={{ background: 'rgba(0,0,0,0.3)', border: 'none', color: 'white', padding: '6px', borderRadius: '50%', cursor: 'pointer' }} title="Lock Note">
+                <div style={{ position: 'absolute', bottom: '12px', right: '12px', display: 'flex', gap: '8px', opacity: note.isLocked ? 0 : 1, transition: 'opacity 0.2s', zIndex: 10 }}>
+                  <button onClick={(e) => { e.stopPropagation(); handleLockToggle(note); }} style={{ background: 'rgba(0,0,0,0.3)', border: 'none', color: 'white', padding: '6px', borderRadius: '50%', cursor: 'pointer' }} title="Lock Note">
                     <Lock size={14} />
                   </button>
-                  <button onClick={() => handleDelete(note._id!)} style={{ background: 'rgba(0,0,0,0.3)', border: 'none', color: 'white', padding: '6px', borderRadius: '50%', cursor: 'pointer' }} title="Delete Note">
+                  <button onClick={(e) => { e.stopPropagation(); handleDelete(note._id!); }} style={{ background: 'rgba(0,0,0,0.3)', border: 'none', color: 'white', padding: '6px', borderRadius: '50%', cursor: 'pointer' }} title="Delete Note">
                     <Trash2 size={14} />
                   </button>
                 </div>

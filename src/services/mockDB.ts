@@ -242,6 +242,12 @@ class MockDB {
     return this.notes.filter(n => n.userId === userId);
   }
 
+  getNoteById(userId: string, id: string) {
+    const note = this.notes.find(n => n._id === id && n.userId === userId);
+    if (!note) throw new Error('Note not found');
+    return note;
+  }
+
   addNote(userId: string, data: any) {
     const newNote = {
       _id: generateId(),
