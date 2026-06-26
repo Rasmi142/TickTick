@@ -82,9 +82,6 @@ export const Sidebar = () => {
       </nav>
 
       <div className={styles.footer}>
-        <button className={styles.logoutBtn} onClick={handleLogout} title="Logout">
-          <LogOut size={24} className={styles.icon} />
-        </button>
       </div>
     </aside>
   );
