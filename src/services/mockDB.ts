@@ -1,4 +1,4 @@
-import { User, Task, Category, Notification, Team } from '@/types';
+import { User, Task, Category, Team, TeamMember, Notification, Note } from '@/types';
 
 // Helper to generate IDs
 const generateId = () => Math.random().toString(36).substring(2, 9);
@@ -38,6 +38,9 @@ class MockDB {
 
   get teams(): Team[] { return getStorage('teams', []); }
   set teams(val: Team[]) { setStorage('teams', val); }
+
+  get notes(): Note[] { return getStorage('notes', []); }
+  set notes(val: Note[]) { setStorage('notes', val); }
 
   // Teams
   createTeam(ownerId: string, name: string) {
@@ -232,6 +235,46 @@ class MockDB {
 
   deleteCategory(userId: string, id: string) {
     this.categories = this.categories.filter(c => !(c._id === id && c.userId === userId));
+  }
+
+  // Notes
+  getNotes(userId: string) {
+    return this.notes.filter(n => n.userId === userId);
+  }
+
+  addNote(userId: string, data: any) {
+    const newNote = {
+      _id: generateId(),
+      ...data,
+      userId,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    this.notes = [newNote, ...this.notes];
+    this.logActivity(userId, 'Note Created', `Created note: ${data.title}`);
+    return newNote;
+  }
+
+  updateNote(userId: string, id: string, data: any) {
+    let updated: any = null;
+    this.notes = this.notes.map(n => {
+      if (n._id === id && n.userId === userId) {
+        updated = { ...n, ...data, updatedAt: new Date().toISOString() };
+        return updated;
+      }
+      return n;
+    });
+    if (!updated) throw new Error('Note not found');
+    this.logActivity(userId, 'Note Updated', `Updated note: ${updated.title}`);
+    return updated;
+  }
+
+  deleteNote(userId: string, id: string) {
+    const note = this.notes.find(n => n._id === id && n.userId === userId);
+    if (note) {
+      this.notes = this.notes.filter(n => n._id !== id);
+      this.logActivity(userId, 'Note Deleted', `Deleted note: ${note.title}`);
+    }
   }
 
   get activityLogs(): any[] { return getStorage('activityLogs', []); }

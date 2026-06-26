@@ -2,7 +2,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, CheckSquare, Settings, LogOut, Kanban, Calendar, Users, HelpCircle, Shield, Activity, ArrowLeft, Folder, Bell } from 'lucide-react';
+import { LayoutDashboard, CheckSquare, Settings, LogOut, Kanban, Calendar, Users, HelpCircle, Shield, Activity, ArrowLeft, Folder, Bell, ListTodo } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useNotification } from '@/context/NotificationContext';
 import { useRouter } from 'next/navigation';
@@ -31,6 +31,7 @@ export const Sidebar = () => {
     { name: 'Tasks', href: '/tasks', icon: CheckSquare },
     { name: 'Kanban', href: '/board', icon: Kanban },
     { name: 'Calendar', href: '/calendar', icon: Calendar },
+    { name: 'Keep Notes', href: '/notes', icon: ListTodo },
     { name: 'Team', href: '/team', icon: Users },
     { name: 'Support', href: '/support', icon: HelpCircle },
   ];

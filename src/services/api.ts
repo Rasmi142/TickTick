@@ -110,6 +110,23 @@ const handleRequest = async (method: string, fullUrl: string, data?: any) => {
       return { data: { success: true } };
     }
 
+    // Notes
+    if (url === '/notes' && method === 'GET') {
+      return { data: mockDB.getNotes(userId) };
+    }
+    if (url === '/notes' && method === 'POST') {
+      return { data: mockDB.addNote(userId, data) };
+    }
+    if (url.startsWith('/notes/') && method === 'PUT') {
+      const id = url.split('/')[2];
+      return { data: mockDB.updateNote(userId, id, data) };
+    }
+    if (url.startsWith('/notes/') && method === 'DELETE') {
+      const id = url.split('/')[2];
+      mockDB.deleteNote(userId, id);
+      return { data: { success: true } };
+    }
+
     // Teams
     if (url === '/team/members' && method === 'GET') {
       return { data: mockDB.getMyTeamMembers(userId) };

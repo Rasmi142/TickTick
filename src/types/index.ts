@@ -9,6 +9,20 @@ export interface Category {
   name?: string;
 }
 
+export interface Note {
+  id: string;
+  _id?: string;
+  userId: string;
+  title: string;
+  content: string;
+  color: string;
+  imageUrl?: string;
+  isLocked: boolean;
+  pin?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Subtask {
   id: string;
   title: string;

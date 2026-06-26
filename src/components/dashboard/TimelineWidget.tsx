@@ -184,7 +184,7 @@ export const TimelineWidget = () => {
               <div className={styles.tracks}>
                 {recentTasks.map((task, index) => (
                   <div key={task.id} className={styles.track}>
-                    <div className={`${styles.eventCard} ${colors[index % colors.length]}`} style={{ top: `${40 + (index * 20)}px`, height: `${100 + (index * 20)}px` }}>
+                    <div className={`${styles.eventCard} ${colors[index % colors.length]}`} style={{ top: `${40 + (index * 20)}px`, minHeight: `${100 + (index * 20)}px`, height: 'auto' }}>
                       <div className={styles.eventHeader}>
                         <span style={{ fontWeight: 800 }}>{task.priority.toUpperCase()}</span>
                         <span>...</span>
@@ -304,14 +304,32 @@ export const TimelineWidget = () => {
             {activeTab === 'image' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '8px' }}>Image URL</label>
-                  <input
-                    type="text"
-                    value={bgConfig.image}
-                    onChange={(e) => saveBgConfig({ ...bgConfig, image: e.target.value })}
-                    placeholder="https://example.com/image.jpg"
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', background: 'rgba(255,255,255,0.05)', color: 'white' }}
-                  />
+                  <label style={{ display: 'block', fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '8px' }}>Image URL or Upload</label>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <input
+                      type="text"
+                      value={bgConfig.image.startsWith('data:') ? 'Uploaded Image' : bgConfig.image}
+                      onChange={(e) => saveBgConfig({ ...bgConfig, image: e.target.value })}
+                      placeholder="https://example.com/image.jpg"
+                      style={{ flex: 1, padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', background: 'rgba(255,255,255,0.05)', color: 'white' }}
+                    />
+                    <label style={{ cursor: 'pointer', background: 'var(--card-blue)', color: '#111', padding: '10px 14px', borderRadius: '8px', fontWeight: 600, display: 'flex', alignItems: 'center' }}>
+                      Upload
+                      <input 
+                        type="file" 
+                        accept="image/*" 
+                        style={{ display: 'none' }} 
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onloadend = () => saveBgConfig({ ...bgConfig, image: reader.result as string });
+                            reader.readAsDataURL(file);
+                          }
+                        }} 
+                      />
+                    </label>
+                  </div>
                 </div>
 
                 <div>
