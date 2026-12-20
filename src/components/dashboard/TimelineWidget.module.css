@@ -2,17 +2,20 @@
   background: white;
   color: #111;
   border-radius: var(--radius-lg);
-  padding: 24px;
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .topBar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
 }
 
 .monthSelector {
@@ -22,8 +25,9 @@
 }
 
 .monthSelector h2 {
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   font-weight: 700;
+  margin: 0;
 }
 
 .viewToggles {
@@ -49,46 +53,135 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .searchBar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
 }
 
 .searchInput {
   border: none;
   background: transparent;
-  font-size: 1rem;
-  width: 100%;
+  font-size: 0.95rem;
+  flex: 1;
+  min-width: 150px;
   color: #111;
 }
 
 .searchInput::placeholder {
-  color: #999;
+  color: #888;
 }
 
-/* Calendar Grid */
-.calendarGrid {
-  display: flex;
-  flex: 1;
+/* Original Calendar Grid Visual Layout with Inner 24h Vertical + Date Window Horizontal Scrolling */
+.calendarShell {
   position: relative;
-  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.daysHeaderRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.timeSpacer {
+  width: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.daysHeader {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-left: 8px;
+}
+
+.dayHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  color: #999;
+  padding: 6px 4px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dayHeader:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: #333;
+}
+
+.dayHeader.activeDay {
+  color: #111;
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.dayNum {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.dayName {
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.scrollArea24h {
+  display: flex;
+  flex-direction: row;
+  height: 360px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  scroll-behavior: smooth;
+}
+
+.scrollArea24h::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollArea24h::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 6px;
+}
+
+.scrollArea24h::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 6px;
 }
 
 .timeColumn {
+  width: 64px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding-right: 20px;
-  color: #999;
-  font-size: 0.85rem;
+  color: #888;
+  font-size: 0.82rem;
   font-weight: 500;
-  padding-top: 60px;
-  /* Align with tracks below headers */
+}
+
+.hourCell {
+  height: 60px;
+  padding-right: 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding-top: 6px;
 }
 
 .activeTime {
@@ -100,107 +193,100 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  border-left: 1px solid rgba(0, 0, 0, 0.05);
-}
-
-.daysHeader {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  padding-left: 10px;
-}
-
-.dayHeader {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  color: #999;
-}
-
-.dayHeader.activeDay {
-  color: #111;
-}
-
-.dayNum {
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.dayName {
-  font-size: 0.9rem;
-  font-weight: 500;
+  border-left: 1px solid rgba(0, 0, 0, 0.06);
+  min-width: 0;
 }
 
 .tracks {
   flex: 1;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   position: relative;
+  height: 1440px; /* 24 hours * 60px */
 }
 
 .track {
-  flex: 1;
   position: relative;
-  border-right: 1px solid rgba(0, 0, 0, 0.05);
+  border-right: 1px solid rgba(0, 0, 0, 0.06);
+  height: 1440px;
 }
 
 .track:last-child {
   border-right: none;
-  background: rgba(0, 0, 0, 0.02);
-  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.025);
+  border-radius: 18px;
 }
 
-/* Event Cards */
+.hourLine {
+  height: 60px;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.05);
+}
+
+/* Pastel Event Cards (Exact Old Style) */
 .eventCard {
   position: absolute;
-  left: 10px;
-  right: 10px;
-  border-radius: 20px;
-  padding: 16px;
+  left: 8px;
+  right: 8px;
+  border-radius: 18px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
   overflow: hidden;
+  z-index: 4;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.eventCard:hover {
+  transform: translateY(-2px);
+  z-index: 9;
 }
 
 .eventHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  opacity: 0.8;
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  opacity: 0.85;
 }
 
 .eventCard h4 {
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 700;
   margin-bottom: 4px;
+  line-height: 1.25;
 }
 
 .eventCard p {
-  font-size: 0.8rem;
-  opacity: 0.8;
-  font-weight: 500;
-}
-
-.checklist {
-  margin-top: 10px;
   font-size: 0.75rem;
-  font-weight: 500;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.attachBox {
-  background: white;
-  border-radius: 12px;
-  padding: 6px 10px;
-  font-size: 0.75rem;
+  opacity: 0.85;
   font-weight: 600;
-  margin-top: 10px;
-  display: inline-block;
+}
+
+/* Floating Side Arrows matching Old UI (< and > positioned cleanly at day track edges, NOT over time numbers) */
+.sideArrowBtn {
+  position: absolute;
+  top: 52%;
+  transform: translateY(-50%);
+  z-index: 12;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1e1e24;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.sideArrowBtn:hover {
+  background: #111;
+  transform: translateY(-50%) scale(1.08);
 }
 
 /* Bottom Controls */
@@ -208,22 +294,24 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
   position: relative;
   z-index: 10;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .controlGroup {
   display: flex;
   align-items: center;
-  gap: 16px;
-  font-size: 0.9rem;
+  gap: 10px;
+  font-size: 0.82rem;
   font-weight: 600;
   background: #111;
   color: white;
-  padding: 8px 16px;
+  padding: 6px 14px;
   border-radius: 20px;
 }
 
@@ -232,25 +320,31 @@
   gap: 6px;
 }
 
-.colorDots span {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-
-.iconBtn {
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .imageBtn {
   font-weight: 600;
-  font-size: 0.9rem;
-  color: #666;
+  font-size: 0.88rem;
+  color: #555;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+@media (max-width: 768px) {
+  .topBar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .scrollArea24h {
+    height: 310px;
+  }
+
+  .daysHeaderRow,
+  .scrollArea24h {
+    min-width: 480px;
+  }
+
+  .calendarShell {
+    overflow-x: auto;
+  }
 }

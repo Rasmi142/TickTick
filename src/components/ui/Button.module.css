@@ -40,8 +40,8 @@
 }
 
 .secondary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--border);
+  border-color: var(--card-blue);
 }
 
 .danger {
@@ -55,12 +55,13 @@
 }
 
 .ghost {
-  background: transparent;
+  background: var(--border);
+  border: 1px solid var(--border-strong);
   color: var(--foreground);
 }
 
 .ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--border-strong);
 }
 
 /* Sizes */

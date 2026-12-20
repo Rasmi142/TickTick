@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -11,9 +11,23 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [inviteTeamId, setInviteTeamId] = useState('');
+  const [inviteBanner, setInviteBanner] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const tid = params.get('acceptInvite') || '';
+    const invitedEmail = params.get('email') || '';
+    if (invitedEmail) setEmail(invitedEmail);
+    if (tid) {
+      setInviteTeamId(tid);
+      setInviteBanner('Sign in to accept your Team Workspace invitation. New to TICKTICK? Use "Sign up" below to set your password.');
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,18 +35,24 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      if (!email || !password) {
+      const cleanEmail = email.trim();
+      if (!cleanEmail || !password) {
         throw new Error('Please enter both email and password');
       }
       
       const { default: api } = await import('@/services/api');
-      const res = await api.post('/auth/login', { email, password });
+      const res = await api.post('/auth/login', { email: cleanEmail, password });
       
       const { token, user } = res.data;
-      if (user._id) user.id = user._id; // map _id
+      if (user._id) user.id = user._id;
       login(token, user);
-      
-      if (user.role === 'admin') {
+
+      if (inviteTeamId) {
+        try {
+          await api.post('/team/accept', { teamId: inviteTeamId });
+        } catch {}
+        router.push(`/team?acceptInvite=${encodeURIComponent(inviteTeamId)}`);
+      } else if (user.role === 'admin') {
         router.push('/admin');
       } else {
         router.push('/');
@@ -64,14 +84,19 @@ export default function LoginPage() {
       </div>
 
       <div className={styles.card}>
-        <div className={styles.header} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', marginBottom: '32px' }}>
-          <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '200px', height: '80px', objectFit: 'contain' }} />
+        <div className={styles.header} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', marginBottom: '18px' }}>
+          <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '160px', height: '56px', objectFit: 'contain' }} />
           <div>
-            <h1 className="text-gradient" style={{ marginBottom: '8px' }}>Welcome Back</h1>
+            <h1 className="text-gradient" style={{ marginBottom: '4px' }}>Welcome Back</h1>
             <p className={styles.subtitle}>Sign in to continue to TICKTICK</p>
           </div>
         </div>
 
+        {inviteBanner && (
+          <div style={{ background: 'rgba(37, 99, 235, 0.14)', border: '1px solid rgba(59, 130, 246, 0.45)', color: '#93c5fd', padding: '12px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '0.88rem', lineHeight: 1.45 }}>
+            {inviteBanner}
+          </div>
+        )}
         {error && <div className={styles.error}>{error}</div>}
 
         <form onSubmit={handleSubmit} className={styles.form}>
@@ -104,9 +129,18 @@ export default function LoginPage() {
 
         <div className={styles.footer}>
           <p>
-            Don't have an account?{' '}
-            <Link href="/register" className={styles.link}>
+            Don&apos;t have an account?{' '}
+            <Link
+              href={inviteTeamId ? `/register?acceptInvite=${encodeURIComponent(inviteTeamId)}&email=${encodeURIComponent(email)}` : '/register'}
+              className={styles.link}
+            >
               Sign up
+            </Link>
+          </p>
+          <p style={{ marginTop: '10px', fontSize: '0.82rem', opacity: 0.85 }}>
+            Platform Administrator?{' '}
+            <Link href="/admin/login" className={styles.link}>
+              Admin Portal Sign In
             </Link>
           </p>
         </div>

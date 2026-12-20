@@ -157,51 +157,124 @@ class MockDB {
 
   // Auth
   register(data: any) {
-    const existing = this.users.find(u => u.email === data.email);
+    const email = (data.email || '').trim().toLowerCase();
+    const existing = this.users.find(u => (u.email || '').trim().toLowerCase() === email);
     if (existing) throw new Error('User already exists');
     
     const newUser: any = {
       _id: generateId(), // Backend used _id, Context maps it to id
-      name: data.name,
-      email: data.email,
-      password: data.password, // Stored plain text for mock
+      name: (data.name || '').trim(),
+      email,
+      password: data.password,
       role: data.role || 'user',
+      isActive: true,
     };
     this.users = [...this.users, newUser];
     
-    // Auto-seed mock data for newly registered users so pages aren't empty
-    this.seedDataForUser(newUser._id);
+    // Only seed starter workspace for Amina Yusuf; all new users start completely empty
+    const n = newUser.name.toLowerCase();
+    if (n.includes('amina yusuf') || n === 'amina' || email.startsWith('amina@') || email.startsWith('amina.')) {
+      this.seedDataForUser(newUser._id);
+    }
 
     return newUser;
   }
 
   login(data: any) {
-    const user = this.users.find(u => u.email === data.email && u.password === data.password);
-    if (!user) throw new Error('Invalid credentials');
+    const email = (data.email || '').trim().toLowerCase();
+    const user = this.users.find(
+      u => (u.email || '').trim().toLowerCase() === email && u.password === data.password
+    );
+    if (!user) throw new Error('Invalid email or password');
     
     // Create a mock token
     const token = `mock-token-${user._id}`;
     return { token, user };
   }
 
+  hasMatchingUser(email: string, password: string): any | null {
+    const normalized = (email || '').trim().toLowerCase();
+    return (
+      this.users.find(
+        u => (u.email || '').trim().toLowerCase() === normalized && u.password === password
+      ) || null
+    );
+  }
+
+  upsertSyncedUser(user: any, plainPassword?: string) {
+    if (!user || !user.email) return;
+    const email = user.email.trim().toLowerCase();
+    const id = user._id || user.id || generateId();
+    const idx = this.users.findIndex(
+      u => u._id === id || (u.email || '').trim().toLowerCase() === email
+    );
+    const updatedRecord: any = {
+      ...(idx >= 0 ? this.users[idx] : {}),
+      ...user,
+      _id: id,
+      id,
+      email,
+      ...(plainPassword ? { password: plainPassword } : {}),
+    };
+    if (idx >= 0) {
+      this.users = this.users.map((u, i) => (i === idx ? updatedRecord : u));
+    } else {
+      this.users = [...this.users, updatedRecord];
+    }
+  }
+
   getProfile(token: string) {
-    const userId = token.replace('mock-token-', '');
-    const user = this.users.find(u => u._id === userId);
-    if (!user) throw new Error('User not found');
+    let userId = token.startsWith('mock-token-') ? token.replace('mock-token-', '') : token;
+    try {
+      const parts = token.split('.');
+      if (parts.length === 3) {
+        const payload = JSON.parse(atob(parts[1]));
+        if (payload?.id) userId = payload.id;
+      }
+    } catch (e) {}
+
+    const user = this.users.find(u => u._id === userId || (u as any).id === userId);
+    if (!user) {
+      // If user is logged in via live backend or not found, return existing user or first user
+      if (this.users.length > 0) return this.users[0];
+      throw new Error('User not found');
+    }
     return user;
   }
 
   updateProfile(token: string, updates: any) {
-    const userId = token.replace('mock-token-', '');
+    let userId = token.startsWith('mock-token-') ? token.replace('mock-token-', '') : token;
+    try {
+      const parts = token.split('.');
+      if (parts.length === 3) {
+        const payload = JSON.parse(atob(parts[1]));
+        if (payload?.id) userId = payload.id;
+      }
+    } catch (e) {}
+
     let updatedUser: any = null;
+    let oldName = '';
     this.users = this.users.map(u => {
-      if (u._id === userId) {
+      if (u._id === userId || (u as any).id === userId) {
+        oldName = u.name;
         updatedUser = { ...u, ...updates };
         return updatedUser;
       }
       return u;
     });
     if (!updatedUser) throw new Error('User not found');
+    const autoDefaults = [
+      `${oldName}'s Team`,
+      `${oldName.split(' ')[0]}'s Team`,
+      "Amina's Team",
+      "Amina Yusuf's Team",
+      'FlexTeam',
+    ].map(s => s.toLowerCase());
+    this.teams = this.teams.map(t =>
+      t.ownerId === userId && autoDefaults.includes((t.name || '').toLowerCase())
+        ? { ...t, name: `${updatedUser.name}'s Team` }
+        : t
+    );
     return updatedUser;
   }
 
@@ -397,7 +470,7 @@ class MockDB {
   markNotificationAsRead(userId: string, id: string) {
     let updated: any = null;
     this.notifications = this.notifications.map(n => {
-      if (n._id === id && n.userId === userId) {
+      if ((n._id === id || n.id === id) && n.userId === userId) {
         updated = { ...n, isRead: true };
         return updated;
       }
@@ -406,61 +479,139 @@ class MockDB {
     return updated || {};
   }
 
-  // Admin
+  markAllNotificationsAsRead(userId: string) {
+    this.notifications = this.notifications.map(n =>
+      n.userId === userId ? { ...n, isRead: true } : n
+    );
+    return { success: true };
+  }
+
+  deleteNotification(userId: string, id: string) {
+    this.notifications = this.notifications.filter(
+      n => !((n._id === id || n.id === id) && n.userId === userId)
+    );
+    return { success: true };
+  }
+
+  clearAllNotifications(userId: string) {
+    this.notifications = this.notifications.filter(n => n.userId !== userId);
+    return { success: true };
+  }
+
+  createNotification(userId: string, message: string, taskId?: string | null) {
+    const id = generateId();
+    const newNotif: any = {
+      id,
+      _id: id,
+      userId,
+      taskId: taskId || null,
+      message,
+      isRead: false,
+      createdAt: new Date().toISOString(),
+    };
+    this.notifications = [newNotif, ...this.notifications];
+    return newNotif;
+  }
+
+  // Admin (privacy-preserving: user account details only, no personal tasks/categories/notes)
   getAdminStats() {
+    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const totalUsers = this.users.length;
+    const activeUsers = this.users.filter(u => u.isActive !== false).length;
     return {
-      totalUsers: this.users.length,
-      totalTasks: this.tasks.length,
-      totalCategories: this.categories.length,
-      totalNotifications: this.notifications.length
+      totalUsers,
+      activeUsers,
+      suspendedUsers: totalUsers - activeUsers,
+      adminUsers: this.users.filter(u => u.role === 'admin').length,
+      recentUsers: this.users.filter((u: any) => u.createdAt && new Date(u.createdAt).getTime() >= sevenDaysAgo).length,
+      totalNotifications: this.notifications.length,
+      openSupportCount: 0,
     };
   }
 
-  getAdminUsers(page = 1, limit = 10, search = '') {
+  getAdminUsers(page = 1, limit = 10, search = '', status = 'all', role = 'all') {
     let usersList = this.users.map(u => ({ ...u, password: undefined }));
-    if (search) {
-      usersList = usersList.filter(u => u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase()));
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      usersList = usersList.filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
     }
+    if (status === 'active') usersList = usersList.filter(u => u.isActive !== false);
+    if (status === 'suspended') usersList = usersList.filter(u => u.isActive === false);
+    if (role === 'admin' || role === 'user') usersList = usersList.filter(u => u.role === role);
     const total = usersList.length;
     const start = (page - 1) * limit;
     const paginated = usersList.slice(start, start + limit);
     return { data: paginated, total, page, limit };
   }
 
+  createAdminUser(data: any) {
+    const email = (data.email || '').trim().toLowerCase();
+    if (this.users.some(u => u.email.toLowerCase() === email)) {
+      throw new Error('An account with this email already exists.');
+    }
+    const id = generateId();
+    const created: any = {
+      _id: id,
+      id,
+      name: (data.name || '').trim(),
+      email,
+      password: data.password || 'password123',
+      role: data.role === 'admin' ? 'admin' : 'user',
+      isActive: data.isActive !== false,
+      avatarUrl: '',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    this.users.unshift(created);
+    return { ...created, password: undefined };
+  }
+
   getAdminUserById(id: string) {
-    const user = this.users.find(u => u._id === id);
-    if (!user) throw new Error('User not found');
-    const userTasks = this.tasks.filter(t => t.userId === id);
-    const userActivity = this.activityLogs.filter(l => l.userId === id);
-    return { ...user, password: undefined, tasks: userTasks, activity: userActivity };
+    const u = this.users.find(u => u._id === id);
+    if (!u) throw new Error('User not found');
+    return {
+      user: {
+        _id: u._id,
+        id: u._id,
+        name: u.name,
+        email: u.email,
+        role: u.role,
+        isActive: u.isActive,
+        avatarUrl: u.avatarUrl || '',
+        createdAt: (u as any).createdAt || new Date().toISOString(),
+        updatedAt: (u as any).updatedAt || (u as any).createdAt || new Date().toISOString(),
+        accountSettings: {
+          theme: u.settings?.theme || 'dark',
+          emailNotifications: u.settings?.emailNotifications ?? true,
+          remindersEnabled: u.settings?.remindersEnabled ?? true,
+        },
+      },
+    };
   }
 
-  getAdminAllTasks() {
-    return this.tasks;
-  }
-
-  getAdminAllCategories() {
-    return this.categories;
+  updateAdminUser(id: string, updates: any) {
+    let updated: any = null;
+    this.users = this.users.map(u => {
+      if (u._id === id) {
+        updated = {
+          ...u,
+          ...(updates.name ? { name: updates.name.trim() } : {}),
+          ...(updates.email ? { email: updates.email.trim().toLowerCase() } : {}),
+          ...(updates.role === 'admin' || updates.role === 'user' ? { role: updates.role } : {}),
+          ...(typeof updates.isActive === 'boolean' ? { isActive: updates.isActive } : {}),
+          ...(updates.password ? { password: updates.password } : {}),
+          updatedAt: new Date().toISOString(),
+        };
+        return updated;
+      }
+      return u;
+    });
+    if (!updated) throw new Error('User not found');
+    return { ...updated, password: undefined };
   }
 
   getAdminAllNotifications() {
     return this.notifications;
-  }
-
-  getAdminAllActivityLogs(page = 1, limit = 10, search = '') {
-    let logs = this.activityLogs.map(log => {
-      const user = this.users.find(u => u._id === log.userId);
-      return { ...log, userName: user?.name || 'Unknown User' };
-    });
-    
-    if (search) {
-      logs = logs.filter(l => l.action.toLowerCase().includes(search.toLowerCase()) || l.details.toLowerCase().includes(search.toLowerCase()));
-    }
-    
-    const total = logs.length;
-    const start = (page - 1) * limit;
-    const paginated = logs.slice(start, start + limit);
-    return { data: paginated, total, page, limit };
   }
 
   bulkDeleteUsers(userIds: string[]) {
@@ -567,13 +718,7 @@ class MockDB {
   initializeMockData() {
     const adminExists = this.users.find(u => u.email === 'admin@ticktick.com');
     if (!adminExists) {
-      console.log('Initializing Admin User...');
       this.register({ name: 'Admin User', email: 'admin@ticktick.com', password: 'password123', role: 'admin' });
-    }
-
-    const demoExists = this.users.find(u => u.email === 'demo@ticktick.com');
-    if (!demoExists) {
-      this.register({ name: 'Demo User', email: 'demo@ticktick.com', password: 'password123', role: 'user' });
     }
   }
 }

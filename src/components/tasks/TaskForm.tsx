@@ -26,12 +26,16 @@ export const TaskForm: React.FC<TaskFormProps> = ({ initialData, onSubmit, onCan
     assignees: [] as string[],
     tags: [] as string[],
     attachments: [] as string[],
-    subtasks: [] as Subtask[]
+    subtasks: [] as Subtask[],
+    estimatedMinutes: 30,
+    energyLevel: 'medium' as 'high' | 'medium' | 'low',
+    dependencies: [] as string[],
   });
 
   const [newSubtask, setNewSubtask] = useState('');
   const [newTag, setNewTag] = useState('');
   const [assigneeInput, setAssigneeInput] = useState('');
+  const [dependencyInput, setDependencyInput] = useState('');
 
   useEffect(() => {
     if (initialData) {
@@ -42,7 +46,9 @@ export const TaskForm: React.FC<TaskFormProps> = ({ initialData, onSubmit, onCan
         localISOTime = (new Date(date.getTime() - tzOffset)).toISOString().slice(0, 16);
       }
       
-      const catId = typeof initialData.categoryId === 'object' ? initialData.categoryId?.id : initialData.categoryId;
+      const catId = typeof initialData.categoryId === 'object'
+        ? (initialData.categoryId?.id || initialData.categoryId?._id)
+        : initialData.categoryId;
 
       setFormData({
         title: initialData.title || '',
@@ -54,9 +60,13 @@ export const TaskForm: React.FC<TaskFormProps> = ({ initialData, onSubmit, onCan
         assignees: initialData.assignees || [],
         tags: initialData.tags || [],
         attachments: initialData.attachments || [],
-        subtasks: initialData.subtasks || []
+        subtasks: initialData.subtasks || [],
+        estimatedMinutes: Number(initialData.estimatedMinutes || 30),
+        energyLevel: (initialData.energyLevel || 'medium') as 'high' | 'medium' | 'low',
+        dependencies: initialData.dependencies || [],
       });
       setAssigneeInput((initialData.assignees || []).join(', '));
+      setDependencyInput((initialData.dependencies || []).join(', '));
     } else if (categories.length > 0) {
       setFormData(prev => ({...prev, categoryId: categories[0].id}));
     }
@@ -78,12 +88,16 @@ export const TaskForm: React.FC<TaskFormProps> = ({ initialData, onSubmit, onCan
       utcDate = new Date(formData.deadline).toISOString();
     }
     
-    // Parse assignees from comma separated string
+    // Parse assignees & dependencies from comma separated strings
     const assigneesArray = assigneeInput.split(',').map(s => s.trim()).filter(s => s);
+    const dependenciesArray = dependencyInput.split(',').map(s => s.trim()).filter(s => s);
 
     onSubmit({
       ...formData,
+      estimatedMinutes: Math.max(5, Number(formData.estimatedMinutes || 30)),
+      energyLevel: formData.energyLevel || 'medium',
       assignees: assigneesArray,
+      dependencies: dependenciesArray,
       deadline: utcDate
     });
   };
@@ -141,7 +155,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ initialData, onSubmit, onCan
           value={formData.description}
           onChange={handleChange as any}
           placeholder="Add more details about this task..."
-          style={{ width: '100%', minHeight: '100px', padding: '12px', borderRadius: '8px', background: 'var(--input-bg)', border: '1px solid var(--border-light)', color: '#fff' }}
+          style={{ width: '100%', minHeight: '100px', padding: '12px', borderRadius: '8px', background: 'var(--input-bg)', border: '1px solid var(--border-strong)', color: 'var(--foreground)' }}
         />
       </div>
       
@@ -204,6 +218,47 @@ export const TaskForm: React.FC<TaskFormProps> = ({ initialData, onSubmit, onCan
         />
       </div>
 
+      <div className={styles.row}>
+        <div className={styles.col}>
+          <Input
+            label="Estimated Duration (Minutes)"
+            type="number"
+            min={5}
+            max={480}
+            value={String(formData.estimatedMinutes)}
+            onChange={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                estimatedMinutes: Math.max(5, parseInt(e.target.value || '30', 10) || 30),
+              }))
+            }
+          />
+        </div>
+        <div className={styles.col}>
+          <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+            Energy Required
+          </label>
+          <Select
+            value={formData.energyLevel}
+            onChange={(val) => handleSelectChange('energyLevel', val)}
+            options={[
+              { value: 'high', label: 'High Energy (Deep Focus)' },
+              { value: 'medium', label: 'Medium Energy (Balanced)' },
+              { value: 'low', label: 'Low Energy (Quick / Light)' },
+            ]}
+          />
+        </div>
+      </div>
+
+      <div style={{ marginBottom: '16px' }}>
+        <Input
+          label="Blocked By / Prerequisites (Optional, comma separated task titles)"
+          value={dependencyInput}
+          onChange={(e) => setDependencyInput(e.target.value)}
+          placeholder="e.g. Complete Research Outline"
+        />
+      </div>
+
       <div style={{ marginBottom: '16px' }}>
         <Input
           label="Tags (Press Enter to add)"
@@ -245,7 +300,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ initialData, onSubmit, onCan
 
       <div style={{ marginBottom: '24px' }}>
         <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>Attachments (Images)</label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px dashed var(--border-light)', borderRadius: '8px', cursor: 'pointer', color: 'var(--card-yellow)' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px', background: 'var(--input-bg)', border: '1px dashed var(--border-strong)', borderRadius: '8px', cursor: 'pointer', color: 'var(--foreground)', fontWeight: 600 }}>
           <Upload size={16} /> Upload Image
           <input type="file" accept="image/*" onChange={handleFileUpload} style={{ display: 'none' }} />
         </label>

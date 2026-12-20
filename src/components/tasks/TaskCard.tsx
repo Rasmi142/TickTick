@@ -1,5 +1,6 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
 import { Task } from '@/types';
 import { Calendar, Tag, AlertCircle, CheckCircle2, Paperclip, CheckSquare } from 'lucide-react';
 import styles from './TaskCard.module.css';
@@ -20,6 +21,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   index = 0
 }) => {
   const router = useRouter();
+  const { canEdit } = useAuth();
   const isCompleted = task.status === 'completed';
 
   const getPriorityColor = () => {
@@ -51,8 +53,10 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         <div className={styles.titleGroup}>
           <button 
             className={`${styles.checkBtn} ${isCompleted ? styles.checked : ''}`}
-            onClick={() => onToggleStatus(task)}
-            title={isCompleted ? "Mark as pending" : "Mark as completed"}
+            onClick={() => canEdit && onToggleStatus(task)}
+            disabled={!canEdit}
+            style={{ opacity: canEdit ? 1 : 0.45, cursor: canEdit ? 'pointer' : 'not-allowed' }}
+            title={!canEdit ? 'View-only access' : isCompleted ? 'Mark as pending' : 'Mark as completed'}
           >
             <CheckCircle2 size={24} />
           </button>
@@ -60,8 +64,12 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         </div>
         <div className={styles.actions}>
           <button className={styles.actionBtn} onClick={() => router.push(`/tasks/${task.id}`)}>View</button>
-          <button className={styles.actionBtn} onClick={() => onEdit(task)}>Edit</button>
-          <button className={`${styles.actionBtn} ${styles.deleteBtn}`} onClick={() => onDelete(task.id)}>Delete</button>
+          {canEdit && (
+            <>
+              <button className={styles.actionBtn} onClick={() => onEdit(task)}>Edit</button>
+              <button className={`${styles.actionBtn} ${styles.deleteBtn}`} onClick={() => onDelete(task.id)}>Delete</button>
+            </>
+          )}
         </div>
       </div>
 

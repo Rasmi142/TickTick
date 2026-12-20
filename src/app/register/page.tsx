@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -12,9 +12,23 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [inviteTeamId, setInviteTeamId] = useState('');
+  const [inviteBanner, setInviteBanner] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const tid = params.get('acceptInvite') || '';
+    const invitedEmail = params.get('email') || '';
+    if (invitedEmail) setEmail(invitedEmail);
+    if (tid) {
+      setInviteTeamId(tid);
+      setInviteBanner('You were invited to join a team workspace! Set your password below to activate your account.');
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,9 +46,17 @@ export default function RegisterPage() {
       // Auto login after registration
       const loginRes = await api.post('/auth/login', { email, password });
       const { token, user } = loginRes.data;
-      if (user._id) user.id = user._id; // map _id
+      if (user._id) user.id = user._id;
       login(token, user);
-      router.push('/');
+
+      if (inviteTeamId) {
+        try {
+          await api.post('/team/accept', { teamId: inviteTeamId });
+        } catch {}
+        router.push(`/team?acceptInvite=${encodeURIComponent(inviteTeamId)}`);
+      } else {
+        router.push('/');
+      }
       
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'An error occurred during registration');
@@ -63,14 +85,19 @@ export default function RegisterPage() {
       </div>
 
       <div className={styles.card}>
-        <div className={styles.header} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', marginBottom: '32px' }}>
-          <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '200px', height: '80px', objectFit: 'contain' }} />
+        <div className={styles.header} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', marginBottom: '18px' }}>
+          <img src="/TICKTICK-removebg-preview.png" alt="Logo" style={{ width: '160px', height: '56px', objectFit: 'contain' }} />
           <div>
-            <h1 className="text-gradient" style={{ marginBottom: '8px' }}>Create Account</h1>
+            <h1 className="text-gradient" style={{ marginBottom: '4px' }}>Create Account</h1>
             <p className={styles.subtitle}>Join TICKTICK to manage your tasks</p>
           </div>
         </div>
 
+        {inviteBanner && (
+          <div style={{ background: 'rgba(37, 99, 235, 0.14)', border: '1px solid rgba(59, 130, 246, 0.45)', color: '#93c5fd', padding: '12px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '0.88rem', lineHeight: 1.45 }}>
+            {inviteBanner}
+          </div>
+        )}
         {error && <div className={styles.error}>{error}</div>}
 
         <form onSubmit={handleSubmit} className={styles.form}>
@@ -112,7 +139,10 @@ export default function RegisterPage() {
         <div className={styles.footer}>
           <p>
             Already have an account?{' '}
-            <Link href="/login" className={styles.link}>
+            <Link
+              href={inviteTeamId ? `/login?acceptInvite=${encodeURIComponent(inviteTeamId)}&email=${encodeURIComponent(email)}` : '/login'}
+              className={styles.link}
+            >
               Sign in
             </Link>
           </p>

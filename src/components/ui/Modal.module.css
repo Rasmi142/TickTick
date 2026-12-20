@@ -13,8 +13,9 @@
 }
 
 .modal {
-  background: #262635;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--modal-bg, var(--panel-bg));
+  color: var(--foreground);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   width: 90%;
@@ -31,18 +32,19 @@
   justify-content: space-between;
   align-items: center;
   padding: 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .title {
   font-size: 1.25rem;
   font-weight: 600;
+  color: var(--foreground);
   margin: 0;
 }
 
 .closeBtn {
   font-size: 1.5rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-muted);
   transition: color 0.2s;
   line-height: 1;
   padding: 0.25rem;
@@ -50,8 +52,8 @@
 }
 
 .closeBtn:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--foreground);
+  background: var(--border);
 }
 
 .content {

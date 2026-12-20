@@ -18,7 +18,9 @@ export interface Note {
   color: string;
   imageUrl?: string;
   isLocked: boolean;
+  lockType?: 'pin' | 'biometric' | 'none';
   pin?: string;
+  biometricCredentialId?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -43,6 +45,14 @@ export interface Task {
   attachments?: string[];
   tags?: string[];
   subtasks?: Subtask[];
+  estimatedMinutes?: number;
+  energyLevel?: 'high' | 'medium' | 'low';
+  dependencies?: string[];
+  postponeCount?: number;
+  scheduledDate?: string;
+  scheduledSlot?: string;
+  focusMinutesLogged?: number;
+  completedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -54,6 +64,13 @@ export interface User {
   email: string;
   password?: string;
   role: 'user' | 'admin';
+  workspaceMode?: 'team' | 'personal';
+  workspaceRole?: 'Owner' | 'Admin' | 'Editor' | 'Viewer';
+  hasExternalTeam?: boolean;
+  sharedTeamName?: string | null;
+  sharedTeamRole?: 'Owner' | 'Admin' | 'Editor' | 'Viewer' | null;
+  canEditWorkspace?: boolean;
+  canManageTeam?: boolean;
   isActive?: boolean;
   avatarUrl?: string;
   teamId?: string;
@@ -80,6 +97,7 @@ export interface Notification {
   message: string;
   userId: string;
   taskId?: string | null;
+  link?: string;
   isRead: boolean;
   createdAt: string;
 }

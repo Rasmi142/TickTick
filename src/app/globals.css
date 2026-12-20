@@ -15,10 +15,17 @@
   --card-green: #7bf8a5;
   --card-blue: #7bb5ff;
   
-  /* Accents */
+  /* Accents & Interactive Tokens */
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --danger: #ef4444;
   --accent-blue: #3b82f6;
-  --border: rgba(255, 255, 255, 0.05);
-  --border-strong: rgba(255, 255, 255, 0.1);
+  --text-main: #ffffff;
+  --input-bg: rgba(255, 255, 255, 0.06);
+  --modal-bg: #1e1e26;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-light: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.16);
   --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
   
   /* Text */
@@ -33,15 +40,41 @@
   --z-tooltip: 1100;
 }
 
+[data-theme='light'] {
+  --background: #f4f6f9;
+  --foreground: #0f172a;
+  --panel-bg: #ffffff;
+  --sidebar-yellow: #fde047;
+  
+  --card-yellow: #fef08a;
+  --card-purple: #e9d5ff;
+  --card-pink: #fbcfe8;
+  --card-green: #bbf7d0;
+  --card-blue: #bae6fd;
+  
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --danger: #dc2626;
+  --text-main: #0f172a;
+  --input-bg: #f1f5f9;
+  --modal-bg: #ffffff;
+  --border: rgba(15, 23, 42, 0.08);
+  --border-light: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --glass-shadow: 0 8px 24px 0 rgba(0, 0, 0, 0.06);
+  --text-muted: #475569;
+  --text-dark: #0f172a;
+}
+
 /* Beautiful Select Dropdowns */
 select {
   appearance: none;
-  background-color: var(--panel-bg);
+  background-color: var(--input-bg);
   border: 1px solid var(--border-strong);
-  color: var(--text-main);
+  color: var(--foreground);
   padding: 10px 36px 10px 12px;
   border-radius: 8px;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888899' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
   background-repeat: no-repeat;
   background-position: right 12px center;
   background-size: 16px;
@@ -51,16 +84,16 @@ select {
   font-size: 0.9rem;
 }
 select:focus {
-  border-color: var(--card-blue);
+  border-color: var(--primary);
   outline: none;
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 select option {
   background-color: var(--panel-bg);
-  color: var(--text-main);
+  color: var(--foreground);
 }
 select:hover {
-  background-color: rgba(255, 255, 255, 0.02);
+  border-color: var(--card-blue);
 }
 
 * {
@@ -163,8 +196,9 @@ input, textarea, select {
 }
 
 .pill-button {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: white;
+  background-color: var(--border);
+  color: var(--foreground);
+  border: 1px solid var(--border-strong);
   border-radius: 20px;
   padding: 6px 16px;
   font-size: 0.85rem;
@@ -174,12 +208,24 @@ input, textarea, select {
   gap: 8px;
 }
 .pill-button:hover {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: var(--border-strong);
 }
 
 .pill-button.active {
-  background-color: white;
+  background-color: var(--foreground);
   color: var(--background);
+}
+
+/* Native Mobile App Ergonomics */
+@media (max-width: 768px) {
+  body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  button, a {
+    touch-action: manipulation;
+  }
 }
 
 /* Animations */

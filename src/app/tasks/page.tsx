@@ -2,6 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import { useTask } from '@/context/TaskContext';
 import { useCategory } from '@/context/CategoryContext';
+import { useAuth } from '@/context/AuthContext';
 import { Task } from '@/types';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
@@ -15,6 +16,7 @@ import styles from './Tasks.module.css';
 export default function TasksPage() {
   const { tasks, addTask, updateTask, deleteTask } = useTask();
   const { categories } = useCategory();
+  const { canEdit } = useAuth();
   
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | undefined>(undefined);
@@ -82,7 +84,9 @@ export default function TasksPage() {
       <header className={styles.header}>
         <div>
           <h1 className="text-gradient">My Tasks</h1>
-          <p className={styles.subtitle}>Manage and organize your workload.</p>
+          <p className={styles.subtitle}>
+            {canEdit ? 'Manage and organize your workload.' : 'View-Only Workspace Mode (Viewer Role)'}
+          </p>
         </div>
         <div style={{ display: 'flex', gap: '16px' }}>
           <Link href="/categories" className="pill-button" style={{padding: '10px 24px', fontSize: '1rem', border: '1px solid var(--border-strong)'}}>
@@ -157,10 +161,12 @@ export default function TasksPage() {
           >
             Export PDF
           </button>
-          <button className="pill-button bg-yellow" onClick={() => handleOpenModal()} style={{padding: '10px 24px', fontSize: '1rem'}}>
-            <Plus size={20} />
-            New Task
-          </button>
+          {canEdit && (
+            <button className="pill-button bg-yellow" onClick={() => handleOpenModal()} style={{padding: '10px 24px', fontSize: '1rem'}}>
+              <Plus size={20} />
+              New Task
+            </button>
+          )}
         </div>
       </header>
 
@@ -267,7 +273,7 @@ export default function TasksPage() {
               Are you sure you want to delete the task <strong>{taskToDelete.title}</strong>? This action cannot be undone.
             </p>
             <div style={{ display: 'flex', gap: '12px' }}>
-              <button onClick={() => setTaskToDelete(null)} style={{ flex: 1, padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.1)', color: 'white', fontWeight: 600 }}>Cancel</button>
+              <button onClick={() => setTaskToDelete(null)} style={{ flex: 1, padding: '12px', borderRadius: '8px', background: 'var(--border)', color: 'var(--foreground)', border: '1px solid var(--border-strong)', fontWeight: 600 }}>Cancel</button>
               <button onClick={confirmDelete} style={{ flex: 1, padding: '12px', borderRadius: '8px', background: '#ef4444', color: 'white', fontWeight: 600 }}>Delete Task</button>
             </div>
           </div>

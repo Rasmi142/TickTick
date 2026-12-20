@@ -2,21 +2,24 @@
   position: relative;
   min-width: 160px;
 }
+
 .trigger {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 10px 14px;
-  background: var(--input-bg, rgba(255,255,255,0.05));
-  border: 1px solid var(--border-light, rgba(255,255,255,0.1));
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   cursor: pointer;
-  color: #fff;
+  color: var(--foreground);
   transition: all 0.2s;
 }
+
 .trigger:hover {
-  border-color: rgba(255,255,255,0.3);
+  border-color: var(--card-blue);
 }
+
 .value {
   font-size: 0.9rem;
   white-space: nowrap;
@@ -24,6 +27,7 @@
   text-overflow: ellipsis;
   padding-right: 8px;
 }
+
 .dropdown {
   position: absolute;
   top: 100%;
@@ -31,13 +35,14 @@
   width: 100%;
   margin-top: 4px;
   background: var(--panel-bg, #1e293b);
-  border: 1px solid var(--border-light, rgba(255,255,255,0.1));
+  border: 1px solid var(--border-light, rgba(255, 255, 255, 0.1));
   border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   z-index: 50;
   max-height: 250px;
   overflow-y: auto;
 }
+
 .option {
   padding: 10px 14px;
   cursor: pointer;
@@ -45,15 +50,17 @@
   justify-content: space-between;
   align-items: center;
   font-size: 0.9rem;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
   transition: all 0.2s;
 }
+
 .option:hover {
-  background: rgba(255,255,255,0.05);
-  color: #fff;
+  background: var(--border);
+  color: var(--foreground);
 }
+
 .option.selected {
-  background: rgba(255,255,255,0.1);
-  color: var(--card-yellow, #fef08a);
-  font-weight: 500;
+  background: var(--border-strong);
+  color: var(--foreground);
+  font-weight: 700;
 }

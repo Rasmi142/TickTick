@@ -1,6 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useTask } from '@/context/TaskContext';
+import { useAuth } from '@/context/AuthContext';
 import { Task } from '@/types';
 import { Modal } from '@/components/ui/Modal';
 import { TaskForm } from '@/components/tasks/TaskForm';
@@ -9,6 +10,7 @@ import styles from '../tasks/Tasks.module.css'; // Reuse existing styles for con
 
 export default function KanbanBoardPage() {
   const { tasks, loading, updateTask } = useTask();
+  const { canEdit } = useAuth();
   const [editingTask, setEditingTask] = useState<Task | null>(null);
 
   if (loading) {
@@ -22,15 +24,18 @@ export default function KanbanBoardPage() {
   ];
 
   const handleDragStart = (e: React.DragEvent, taskId: string) => {
+    if (!canEdit) return;
     e.dataTransfer.setData('taskId', taskId);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
+    if (!canEdit) return;
     e.preventDefault();
   };
 
   const handleDrop = (e: React.DragEvent, status: string) => {
     e.preventDefault();
+    if (!canEdit) return;
     const taskId = e.dataTransfer.getData('taskId');
     const task = tasks.find(t => t.id === taskId);
     if (task && task.status !== status) {
@@ -48,15 +53,17 @@ export default function KanbanBoardPage() {
   };
 
   return (
-    <div className={styles.container} style={{ height: 'calc(100vh - 120px)', display: 'flex', flexDirection: 'column' }}>
+    <div className={styles.container} style={{ minHeight: 'calc(100vh - 140px)', display: 'flex', flexDirection: 'column' }}>
       <header className={styles.header}>
         <div>
           <h1 className="text-gradient">Kanban Board</h1>
-          <p className={styles.subtitle}>Drag and drop tasks to update their status.</p>
+          <p className={styles.subtitle}>
+            {canEdit ? 'Drag and drop tasks to update their status.' : 'View-Only Board (Viewer Role)'}
+          </p>
         </div>
       </header>
 
-      <div style={{ display: 'flex', gap: '24px', flex: 1, overflowX: 'auto', paddingBottom: '24px' }}>
+      <div style={{ display: 'flex', gap: '16px', flex: 1, overflowX: 'auto', paddingBottom: '20px', scrollSnapType: 'x proximity' }}>
         {columns.map(col => {
           const columnTasks = tasks.filter(t => t.status === col.id);
           return (
@@ -93,14 +100,14 @@ export default function KanbanBoardPage() {
                   return (
                     <div
                       key={task.id}
-                      draggable
+                      draggable={canEdit}
                       onDragStart={(e) => handleDragStart(e, task.id)}
                       style={{
                         background: cardBg,
                         color: '#111',
                         padding: '20px',
                         borderRadius: '16px',
-                        cursor: 'grab',
+                        cursor: canEdit ? 'grab' : 'default',
                         position: 'relative',
                         boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
                         transition: 'transform 0.2s ease',
@@ -118,12 +125,14 @@ export default function KanbanBoardPage() {
                         <span style={{ fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px', opacity: 0.8 }}>
                           <Calendar size={14} /> {new Date(task.deadline).toLocaleDateString()}
                         </span>
-                        <button 
-                          onClick={() => setEditingTask(task)}
-                          style={{ background: '#111', color: '#fff', padding: '6px 14px', borderRadius: '8px', fontSize: '0.8rem', cursor: 'pointer', fontWeight: 700, border: 'none' }}
-                        >
-                          Edit
-                        </button>
+                        {canEdit && (
+                          <button 
+                            onClick={() => setEditingTask(task)}
+                            style={{ background: '#111', color: '#fff', padding: '6px 14px', borderRadius: '8px', fontSize: '0.8rem', cursor: 'pointer', fontWeight: 700, border: 'none' }}
+                          >
+                            Edit
+                          </button>
+                        )}
                       </div>
                     </div>
                   );
