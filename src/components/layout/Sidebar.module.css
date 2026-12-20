@@ -1,8 +1,8 @@
 .sidebar {
-  width: 80px;
-  height: calc(100vh - 32px);
+  width: 76px;
+  height: calc(100dvh - 24px);
   position: fixed;
-  top: 16px;
+  top: 12px;
   right: 16px;
   left: auto;
   background: var(--sidebar-yellow);
@@ -10,22 +10,24 @@
   flex-direction: column;
   z-index: 50;
   color: #111111;
-  border-radius: 40px;
+  border-radius: 38px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
   align-items: center;
-  padding: 20px 0;
+  padding: 14px 0 18px;
+  overflow: hidden;
 }
 
 .logoContainer {
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .avatar {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background-color: white;
   border: 2px solid #111111;
@@ -49,14 +51,15 @@
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: clamp(4px, 0.75vh, 10px);
   flex: 1;
+  min-height: 0;
   align-items: center;
   width: 100%;
   overflow-y: auto;
   -ms-overflow-style: none;
   scrollbar-width: none;
-  padding: 4px 0;
+  padding: 4px 0 10px;
 }
 
 .nav::-webkit-scrollbar {
@@ -68,13 +71,37 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
-  border-radius: 24px;
-  color: rgba(17, 17, 17, 0.65);
+  border-radius: 22px;
+  color: rgba(17, 17, 17, 0.68);
   transition: all 0.2s ease;
   background: transparent;
+}
+
+@media (min-width: 769px) and (max-height: 640px) {
+  .sidebar {
+    padding: 10px 0 12px;
+  }
+
+  .logoContainer {
+    margin-bottom: 0.45rem;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+  }
+
+  .nav {
+    gap: 4px;
+  }
+
+  .navItem {
+    width: 38px;
+    height: 38px;
+  }
 }
 
 .navItem:hover {
